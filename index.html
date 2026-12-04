@@ -19,9 +19,10 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 @media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}.categories{grid-template-columns:repeat(4,1fr)}.benefits{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr .75fr}.hero-art{min-height:300px}.nav{gap:16px}}
 @media(max-width:650px){.container{padding:0 17px}header{height:67px}.nav{display:none}.hero{grid-template-columns:1fr;padding:44px 0 24px}.hero-art{min-height:250px}.sphere{width:170px;height:170px}.hero-stats{right:12px;top:12px;padding:10px}.hero-stats strong{font-size:16px}.hero-stats small{font-size:9px}.categories{grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:42px}.cat{padding:12px 5px;min-height:90px}.cat span:last-child{font-size:10px}.cards{grid-template-columns:1fr 1fr;gap:9px}.cover{height:130px}.service-body{padding:11px}.service-title{font-size:11px}.service-desc{font-size:10px}.seller{flex-wrap:wrap;gap:8px}.seller .order{padding:7px 9px}.section-title{align-items:start;flex-direction:column}.benefits{grid-template-columns:1fr 1fr}.benefit.intro{grid-column:1/-1}.banner{align-items:start;flex-direction:column}.head-actions .btn:not(.lime){display:none}.hamb{display:block}.two{grid-template-columns:1fr}.footer-row{flex-direction:column;align-items:start}.dashboard-grid{grid-template-columns:1fr 1fr}.table{font-size:10px}.table th,.table td{padding:7px}}
 article.service p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#cardZoomModal article.service p{display:block;-webkit-line-clamp:unset;overflow:visible}
-</style></head>
+</style><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
 <body>
-<header><div class="container head"><a class="brand" href="#" onclick="goHome()">NØRVA<i>.</i></a><nav class="nav"><a href="#services">Услуги</a><a href="#specialists">Специалисты</a><a href="#about">О платформе</a></nav><div class="head-actions"><button class="btn small" onclick="openCustomOrder()">Разместить заказ</button>
+<header><div class="container head"><a class="brand" href="#" onclick="goHome()">NØRVA<i>.</i></a><nav class="nav"><a href="#services">Услуги</a><a href="#specialists">Специалисты</a><a href="#about">О платформе</a></nav><div class="head-actions"><button class="btn small" onclick="openCustomOrder()">Разместить объявление</button>
 <button class="btn small" onclick="openAuth()">Войти</button><button class="btn lime small" onclick="openAuth('register')">Регистрация ↗</button><button class="btn small" id="secretAdminBtn" style="display:none" onclick="openAdmin()">Админ</button></div></div></header>
 <main class="container">
 <section class="hero"><div class="hero-left"><div class="pill"><span class="led"></span> Биржа услуг нового поколения</div><h1>Найди лучшего<br><em>специалиста.</em></h1><p class="sub">Или предложи свои услуги. Всё, что нужно для работы и роста — в одном месте.</p><div class="searchbar"><input id="searchInput" placeholder="Что нужно найти? Например: дизайн сайта..." onkeydown="if(event.key==='Enter')searchServices()"><button onclick="searchServices()">Найти ↗</button></div><div class="popular"><b>Популярное:</b><button onclick="quickSearch('дизайн')">дизайн</button><button onclick="quickSearch('разработка')">разработка</button><button onclick="quickSearch('видео')">видео</button><button onclick="quickSearch('тексты')">тексты</button><button onclick="quickSearch('маркетинг')">маркетинг</button></div></div>
@@ -44,11 +45,42 @@ ll></div><div class="art-caption"><span class="mono">NØRVA / MARKET</span><span
 <div class="banner"><div><h3>Есть навык? Преврати его в заказ.</h3><p>Создай карточку услуги и расскажи, чем можешь помочь.</p></div><button class="btn lime" onclick="openAuth('register')"> ↗</button></div>
 </main><footer><div class="container footer-row"><a class="brand" href="#">NØRVA<i>.</i></a><span>© 2026 NØRVA биржа услуг</span><span>Фиксированный доступ к контактам — 150 ₽</span></div></footer>
 <!-- Auth modal -->
-<div class="modal-bg" id="authBg" onclick="bgClose(event,'authBg')"><div class="modal"><div class="modal-head"><div><div class="mono">NØRVA ACCOUNT</div><h2 id="authTitle">Вход</h2></div><button class="close" onclick="closeModal('authBg')">×</button></div><div class="tabs"><button class="tab selected" id="tabLogin" onclick="setAuthMode('login')">Войти</button><button class="tab" id="tabRegister" onclick="setAuthMode('register')">Регистрация</button></div><div class="field"><label>Имя</label><input id="authName" placeholder="Как к вам обращаться" style="display:none"></div><div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="name@example.com"></div><div class="field"><label>Пароль</label><input id="authPassword" type="password" placeholder="Минимум 6 символов"></div><div id="authError" class="notice"></div><button class="btn lime" style="width:100%" onclick="submitAuth()">Продолжить ↗</button><p class="notice"></p></div></div>
-<!-- Service request modal -->
-<div class="modal-bg" id="orderBg" onclick="bgClose(event,'orderBg')"><div class="modal"><div class="modal-head"><div><div class="mono">Заявка на услугу</div><h2 id="orderTitle">Оформить заказ</h2></div><button class="close" onclick="closeModal('orderBg')">×</button></div><div class="field"><label>Ваше имя</label><input id="orderName" placeholder="Имя"></div><div class="field"><label>Контакт (email или телефон)</label><input id="orderContact" placeholder="Как с вами связаться"></div><div class="field"><label>Опишите задачу</label><textarea id="orderDetails" placeholder="Что нужно сделать, сроки, детали..."></textarea></div><div id="orderError" class="notice"></div><button class="btn lime" style="width:100%" onclick="submitOrder()">Отправить заявку ↗</button><p class="notice"></p></div></div>
+<div class="modal-bg" id="authBg" onclick="bgClose(event,'authBg')"><div class="modal"><div class="modal-head"><div><div class="mono">NØRVA ACCOUNT</div><h2 id="authTitle">Вход</h2></div><button class="close" onclick="closeModal('authBg')">×</button></div><div class="tabs"><button class="tab selected" id="tabLogin" onclick="setAuthMode('login')">Войти</button><button class="tab" id="tabRegister" onclick="setAuthMode('register')">Регистрация</button></div><div class="field"><label>Имя</label><input id="authName" placeholder="Как к вам обращаться" style="display:none"></div><div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="name@example.com"></div><div class="field"><label>Пароль</label><input id="authPassword" type="password" placeholder="Минимум 6 символов"></div><div id="authError" class="notice"></div><div id="authCaptchaBox" class="field" style="display:none"><label>ПРОВЕРКА ОТ БОТОВ: ВВЕДИТЕ КОД С КАРТИНКИ</label><div style="display:flex;gap:8px;align-items:center"><canvas id="authCaptchaCanvas" width="130" height="44" style="border-radius:10px;border:1px solid #333;background:#111;flex-shrink:0"></canvas><button type="button" class="btn" style="padding:10px 12px" onclick="drawAuthCaptcha()" title="Обновить код">↻</button><input id="authCaptchaInput" type="text" maxlength="5" placeholder="Код" style="text-align:center;font-weight:bold;letter-spacing:3px"></div></div><div id="authMailCodeBox" class="field" style="display:none"><label style="color:#b5f23d">КОД ПОДТВЕРЖДЕНИЯ ОТПРАВЛЕН НА ВАШ EMAIL</label><input id="authMailCodeInput" type="text" maxlength="4" placeholder="Введите 4-значный код из письма" style="text-align:center;font-weight:bold;letter-spacing:4px"></div>
+
+
+
+<button class="btn lime" style="width:100%" onclick="submitAuth()">Продолжить ↗</button><div style="text-align:right;margin-top:8px">
+  <a href="#" onclick="sendCode();return false" style="color:#a3a3a3;font-size:13px">Забыли пароль?</a>
+</div>
+<div id="resetBox" style="display:none;margin-top:12px;border-top:1px solid #262626;padding-top:12px">
+  <div class="field"><label>Код из письма</label><input id="resetCode" placeholder="4 цифры из письма"></div>
+  <div class="field"><label>Новый пароль</label><input id="resetNewPass" type="password" placeholder="Минимум 6 символов"></div>
+  <button class="btn lime" style="width:100%" onclick="confirmReset()">Сохранить и войти ↗</button>
+</div>
+</div>
+<p class="notice"></p></div></div>
+<div class="modal-bg" id="orderBg" onclick="bgClose(event,'orderBg')"><div class="modal">
+  <div class="modal-head"><div><div class="mono" id="orderTag">Описание услуги</div><h2 id="orderTitle">Услуга</h2></div><button class="close" onclick="closeModal('orderBg')">x</button></div>
+  <div id="serviceViewBox">
+    <p id="orderDescText" style="color:#d4d4d4;line-height:1.6;margin-bottom:14px;white-space:pre-line"></p>
+    <div style="background:#171717;border:1px solid #262626;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:12px;color:#a3a3a3;margin-bottom:4px">Исполнитель: <b id="orderSellerName" style="color:#fff"></b> · Ориентир цены: <b id="orderPriceText" style="color:#b5f23d"></b></div>
+      <div id="orderLockedContact" style="margin-top:8px;font-size:14px;color:#b5f23d;font-weight:bold">🔒 Контакты (телефон / MAX) скрыты до оплаты</div>
+    </div>
+    <button id="unlockBtn" class="btn lime" style="width:100%" onclick="unlockContacts()">Открыть контакты · 150 ₽ ↗</button>
+  </div>
+  <div id="customOrderBox" style="display:none">
+    <div class="field"><label>Ваше имя</label><input id="orderName" placeholder="Имя"></div>
+    <div class="field"><label>Контакт (email или телефон)</label><input id="orderContact" placeholder="Как с вами связаться"></div>
+    <div class="field"><label>Опишите задачу</label><textarea id="orderDetails" placeholder="Что нужно сделать, сроки, детали..."></textarea></div>
+    <div id="orderError" class="notice"></div>
+    <button class="btn lime" style="width:100%" onclick="submitOrder()">Опубликовать заказ ↗</button>
+  </div>
+</div></div>
+
 <!-- Create service -->
-<div class="modal-bg" id="createBg" onclick="bgClose(event,'createBg')"><div class="modal"><div class="modal-head"><div><div class="mono">Новое предложение</div><h2>Разместить услугу</h2></div><button class="close" onclick="closeModal('createBg')">×</button></div><div class="field"><label>Название</label><input id="newTitle" placeholder="Например, сделаю логотип"></div><div class="field"><label>Категория</label><select id="newCategory"><option>Дизайн</option><option>Разработка</option><option>Фото и видео</option><option>Маркетинг</option><option>Тексты</option><option>Бизнес</option><option>Музыка</option></select></div><div class="field"><label>Описание</label><textarea id="newDesc" placeholder="Опишите услугу и результат"></textarea></div><div class="two"><div class="field"><label>Цена, ₽</label><input id="newPrice" type="number" min="1" placeholder="5000"></div><div class="field"><label>Ваше имя</label><input id="newSeller" placeholder="Имя исполнителя"></div></div><div class="field"><label>Фото обложки (необязательно)</label><input id="newImg" type="file" accept="image/*" onchange="handleImg(this)"></div><div class="field"><label>Телефон или MAX для связи (скрыто на витрине)</label><input id="newContact" placeholder="+7 900 000-00-00 или MAX"></div><div id="createError" class="notice"></div><button class="btn lime" style="width:100%" onclick="createService()">Опубликовать ↗</button></div></div>
+<div class="modal-bg" id="createBg" onclick="bgClose(event,'createBg')"><div class="modal"><div class="modal-head"><div><div class="mono">Новое предложение</div><h2>Разместить услугу</h2></div><button class="close" onclick="closeModal('createBg')">×</button></div><div class="field"><label>Название</label><input id="newTitle" placeholder="Например, сделаю логотип"></div><div class="field"><label>Категория</label><select id="newCategory"><option>Дизайн</option><option>Разработка</option><option>Фото и видео</option><option>Маркетинг</option><option>Тексты</option><option>Бизнес</option><option>Музыка</option></select></div><div class="field"><label>Описание</label><textarea id="newDesc" placeholder="Опишите услугу и результат"></textarea></div><div class="two"><div class="field"><label>Цена, ₽</label><input id="newPrice" type="number" min="1" placeholder="5000"></div><div class="field"><label>Ваше имя</label><input id="newSeller" placeholder="Имя исполнителя"></div></div><div class="field"><label>Фото обложки (необязательно)</label><input id="newImg" type="file" accept="image/*" onchange="handleImg(this)"></div><div class="field"><label>Телефон или MAX для связи (скрыто на витрине)</label><input id="newContact" placeholder="+7 900 000-00-00 или MAX"></div><div id="createError" class="notice"></div><div class="cf-turnstile" data-sitekey="0x4AAAAAAGePwgl6AYUj5RsX" data-theme="dark" style="margin:10px 0"></div>
+<button class="btn lime" style="width:100%" onclick="createService()">Опубликовать ↗</button></div></div>
 <!-- Admin -->
 <div class="modal-bg" id="adminBg" onclick="bgClose(event,'adminBg')"><div class="modal wide"><div class="modal-head"><div><div class="mono">NØRVA CONTROL</div><h2>Админ-панель</h2></div><button class="close" onclick="closeModal('adminBg')">×</button></div><div id="adminContent"></div></div></div>
 <!-- Profile -->
@@ -72,12 +104,28 @@ function save(){localStorage.setItem("norva-market",JSON.stringify(data));fetch(
 (async()=>{try{let r=await fetch(FB_URL);let j=await r.json();if(j&&j.services){data=j;localStorage.setItem("norva-market",JSON.stringify(data));if(typeof render==="function")render()}}catch(e){}})();
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(n){return Number(n).toLocaleString("ru-RU")+" ₽"}
-function serviceCard(s){let img=s.img||CAT_IMG[s.category]||CAT_IMG["Дизайн"];return `<article class="service"><div class="cover" style="background:url('${img}') center/cover no-repeat"><span class="tag">${safe(s.tag||s.category)}</span><span class="rating">★ ${s.rating||"5.0"} (${s.reviews||0})</span></div><div class="service-body"><div class="service-title">${safe(s.title)}</div><div class="service-desc">${safe(s.desc)}</div><div class="price">от ${money(s.price)} <small>за услугу</small></div><div class="seller"><div class="seller-info"><div class="avatar">${safe((s.seller||"?").slice(0,1).toUpperCase())}</div>${safe(s.seller||"Исполнитель")} <span style="color:var(--lime)">●</span></div><button class="order" onclick="orderService(${s.id})">Заказать</button></div></div></article>`}
+function serviceCard(s){let img=s.img||CAT_IMG[s.category]||CAT_IMG["Дизайн"];return `<article class="service"><div class="cover" style="background:url('${img}') center/cover no-repeat"><span class="tag">${safe(s.tag||s.category)}</span><span class="rating">★ ${s.rating||"5.0"} (${s.reviews||0})</span></div><div class="service-body"><div class="service-title">${safe(s.title)}</div><div class="service-desc">${safe(s.desc)}</div><div class="price">от ${money(s.price)} <small>за услугу</small></div><div class="seller"><div class="seller-info"><div class="avatar">${safe((s.seller||"?").slice(0,1).toUpperCase())}</div>${safe(s.seller||"Исполнитель")} <span style="color:var(--lime)">●</span></div><button class="order" onclick="orderService(${s.id})">Показать контакты</button></div></div></article>`}
 function renderServices(){let list=data.services.filter(s=>(category==="Все"||s.category===category)&&(!searchTerm||[s.title,s.desc,s.category,s.seller].join(" ").toLowerCase().includes(searchTerm.toLowerCase())));let sort=document.getElementById("sort")?.value||"popular";if(sort==="price")list.sort((a,b)=>a.price-b.price);if(sort==="new")list.sort((a,b)=>b.id-a.id);document.getElementById("serviceCards").innerHTML=list.length?list.map(serviceCard).join(""):`<div class="empty">Ничего не найдено. Попробуйте изменить поиск или категорию.</div>`;document.getElementById("listingHeading").textContent=searchTerm?`Результаты: ${searchTerm}`:category==="Все"?"Популярные услуги":category;renderPublicOrders()}
 function maskPhone(p){let s=String(p||"");return s.length>5?s.slice(0,4)+" ***-**-"+s.slice(-2):"Скрыт"}
-function renderPublicOrders(){let box=document.getElementById("publicOrders"),tbox=document.getElementById("takenOrders");if(!box)return;let now=Date.now(),week=7*864e5,orders=data.orders||[];let fresh=(orders||[]).filter(o=>!(o.takenAt&&now-o.takenAt>week));if(fresh.length!==orders.length){data.orders=fresh;save()}let active=fresh.filter(o=>o.status!=="Забрали"&&o.status!=="Выполнена").slice().reverse();let taken=fresh.filter(o=>o.status==="Забрали"||o.status==="Выполнена").slice().reverse();box.innerHTML=active.length?active.map(o=>{let fee=150;return `<article class="service"><div class="service-body"><span class="tag">${safe(o.status||"Новая заявка")}</span><div class="service-title" style="margin-top:8px">${safe(o.service)}</div><div class="service-desc">${safe(o.details)}</div><div class="service-desc">Заказчик: <b>${safe(o.name)}</b> · Тел: <b>${maskPhone(o.contact)}</b></div><div class="price">${money(o.price)} <small>бюджет</small></div><button class="btn lime" style="width:100%" onclick="buyLead(${o.id},${fee})">Забрать в одни руки — ${money(fee)}</button></div></article>`}).join(""):'<div class="empty">Пока новых заявок нет.</div>';if(tbox)tbox.innerHTML=taken.length?taken.map(o=>`<article class="service" style="opacity:.75"><div class="service-body"><span class="tag">В работе</span><div class="service-title" style="margin-top:8px">${safe(o.service)}</div><div class="service-desc">${safe(o.details)}</div><div class="service-desc">Заказчик: <b>${safe(o.name)}</b> · Тел: <b>Забрал исполнитель</b></div><div class="price">${money(o.price)} <small>бюджет</small></div><button class="btn" style="width:100%" disabled>Заказ забрали в одни руки</button></div></article>`).join(""):'<div class="empty">Забранных заявок пока нет.</div>'}
+function renderPublicOrders(){let box=document.getElementById("publicOrders"),tbox=document.getElementById("takenOrders");if(!box)return;let now=Date.now(),week=7*864e5,orders=data.orders||[];let fresh=(orders||[]).filter(o=>!(o.takenAt&&now-o.takenAt>week));if(fresh.length!==orders.length){data.orders=fresh;save()}let active=fresh.filter(o=>o.status!=="Забрали"&&o.status!=="Выполнена").slice().reverse();let taken=fresh.filter(o=>o.status==="Забрали"||o.status==="Выполнена").slice().reverse();box.innerHTML=active.length?active.map(o=>{let fee=150;return `<article class="service"><div class="service-body"><span class="tag">${safe(o.status||"Новая заявка")}</span><div class="service-title" style="margin-top:8px">${safe(o.service)}</div><div class="service-desc">${safe(o.details)}</div><div class="service-desc">Заказчик: <b>${safe(o.name)}</b> · Тел: <b>${maskPhone(o.contact)}</b></div><div class="price">${money(o.price)} <small>бюджет</small></div><button class="btn lime" style="width:100%" onclick="buyLead(${o.id},${fee})">Откликнуться — ${money(fee)}</button></div></article>`}).join(""):'<div class="empty">Пока новых заявок нет.</div>';if(tbox)tbox.innerHTML=taken.length?taken.map(o=>`<article class="service" style="opacity:.75"><div class="service-body"><span class="tag">В работе</span><div class="service-title" style="margin-top:8px">${safe(o.service)}</div><div class="service-desc">${safe(o.details)}</div><div class="service-desc">Заказчик: <b>${safe(o.name)}</b> · Тел: <b>Забрал исполнитель</b></div><div class="price">${money(o.price)} <small>бюджет</small></div><button class="btn" style="width:100%" disabled>Заказ принят в работу
+</button></div></article>`).join(""):'<div class="empty">Забранных заявок пока нет.</div>'}
 async function buyLead(id,fee){try{const r=await fetch("/api/pay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:fee,description:"Доступ к контакту заявки №"+id,returnUrl:location.origin+location.pathname,orderId:id})});const d=await r.json();if(d.confirmation&&d.confirmation.confirmation_url){localStorage.setItem("pendingPay",JSON.stringify({paymentId:d.id,orderId:id}));location.href=d.confirmation.confirmation_url}else{alert("Ошибка создания платежа. Проверьте настройки ЮKassa.")}}catch(e){alert("Ошибка связи с сервером оплаты.")}}
 window.addEventListener("load",async()=>{const p=localStorage.getItem("pendingPay");if(!p)return;try{const{paymentId,orderId}=JSON.parse(p);const r=await fetch("/api/check-pay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId})});const d=await r.json();if(d.paid){localStorage.removeItem("pendingPay");const o=(data.orders||[]).find(x=>String(x.id)===String(orderId));if(o){o.status="Забрали";o.takenAt=Date.now();save();renderOrders();alert("Оплата прошла! Заявка закреплена за вами.\nТелефон заказчика: "+(o.phone||"указан в заявке"))}}}catch(e){}});
+let srvPage=1,PER_PAGE=12;
+function goSrvPage(p){srvPage=p;renderServices();document.getElementById("services").scrollIntoView({behavior:"smooth"})}
+function renderServices(){
+  let list=data.services.filter(s=>(category==="Все"||s.category===category)&&(!searchTerm||[s.title,s.desc,s.category,s.seller].join(" ").toLowerCase().includes(searchTerm.toLowerCase())));
+  let sort=document.getElementById("sort")?.value||"popular";
+  if(sort==="price")list.sort((a,b)=>a.price-b.price);
+  if(sort==="new")list.sort((a,b)=>b.id-a.id);
+  let pages=Math.max(1,Math.ceil(list.length/PER_PAGE));
+  if(srvPage>pages)srvPage=1;
+  let slice=list.slice((srvPage-1)*PER_PAGE,srvPage*PER_PAGE);
+  let pager=pages>1?`<div style="grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap">${Array.from({length:pages},(_,i)=>`<button class="btn" style="padding:8px 14px;${i+1===srvPage?'background:#b5f23d;color:#000;font-weight:bold':''}" onclick="goSrvPage(${i+1})">${i+1}</button>`).join("")}</div>`:"";
+  document.getElementById("serviceCards").innerHTML=slice.length?(slice.map(serviceCard).join("")+pager):`<div class="empty">Ничего не найдено. Попробуйте изменить поиск или категорию.</div>`;
+  document.getElementById("listingHeading").textContent=searchTerm?`Результаты: ${searchTerm}`:category==="Все"?"Популярные услуги":category;
+  renderPublicOrders();
+}
 function renderSpecialists(){let unique=[...new Map(data.services.map(s=>[s.seller,s])).values()].slice(0,4);document.getElementById("specialistCards").innerHTML=unique.map(s=>`<article class="service"><div class="cover ${s.cover||'c1'}"><span class="tag">Специалист</span><span class="rating">★ ${s.rating||5}</span></div><div class="service-body"><div class="service-title">${safe(s.seller)}</div><div class="service-desc">Услуги: ${safe(s.category)} · ${s.reviews||0} отзывов</div><button class="btn small" onclick="filterCategory('${safe(s.category)}')">Посмотреть услуги</button></div></article>`).join("")}
 function render(){renderServices();renderSpecialists()}
 function filterCategory(c){category=c;searchTerm="";document.getElementById("searchInput").value="";document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x.dataset.cat===c));renderServices();document.getElementById("services").scrollIntoView({behavior:"smooth"})}
@@ -85,17 +133,98 @@ function searchServices(){searchTerm=document.getElementById("searchInput").valu
 function quickSearch(q){document.getElementById("searchInput").value=q;searchServices()}
 function openModal(id){document.getElementById(id).classList.add("open")}function closeModal(id){document.getElementById(id).classList.remove("open")}function bgClose(e,id){if(e.target.id===id)closeModal(id)}
 function openAuth(mode="login"){setAuthMode(mode);openModal("authBg")}
-function setAuthMode(mode){authMode=mode;document.getElementById("authTitle").textContent=mode==="register"?"Регистрация":"Вход";document.getElementById("authName").style.display=mode==="register"?"block":"none";document.getElementById("tabLogin").classList.toggle("selected",mode==="login");document.getElementById("tabRegister").classList.toggle("selected",mode==="register")}
-function submitAuth(){let email=document.getElementById("authEmail").value.trim().toLowerCase(),pass=document.getElementById("authPassword").value,name=document.getElementById("authName").value.trim();let err=document.getElementById("authError");if(!email||!pass){err.textContent="Заполните email и пароль.";return}if(authMode==="register"){if(pass.length<6){err.textContent="Пароль должен содержать минимум 6 символов.";return}if(data.users.find(u=>u.email===email)){err.textContent="Этот email уже зарегистрирован в демо.";return}user={email,name:name||email.split("@")[0],role:"user"};data.users.push({email,name:user.name,pass});save();closeModal("authBg");notify("Демо-профиль создан");openProfile()}else{let u=data.users.find(u=>u.email===email&&u.pass===pass);if(!u){err.textContent="Не нашли демо-аккаунт. Зарегистрируйтесь или проверьте данные.";return}user={email:u.email,name:u.name,role:"user"};closeModal("authBg");notify("Вы вошли");openProfile()}}
-function openProfile(){if(!user){openAuth("login");return}openModal("profileBg");let orders=data.orders?.filter(o=>o.email===user.email);document.getElementById("profileHeading").textContent="Привет, "+user.name;document.getElementById("profileContent").innerHTML=`<div class="dashboard-grid"><div class="dashmetric"><b>${orders.length}</b><small>Заявки</small></div><div class="dashmetric"><b>${data.services.filter(s=>s.seller===user.name).length}</b><small>Мои услуги</small></div><div class="dashmetric"><b>Профиль</b><small>${safe(user.email)}</small></div></div><div class="modal-actions"><button class="btn" onclick="closeModal('profileBg')">Закрыть</button><button class="btn lime" onclick="closeModal('profileBg');openCreate()">Разместить услугу +</button></div><h3>Мои заявки</h3>${orders.length?orders.map(o=>`<p class="notice"><b>${safe(o.service)}</b> · ${safe(o.status)} · ${money(o.price)}</p>`).join(""):"<p class='notice'>Пока заявок нет. Выберите услугу и нажмите «Заказать».</p>"}`}
+function setAuthMode(mode){authMode=mode;document.getElementById("authTitle").textContent=mode==="register"?"Регистрация":"Вход";document.getElementById("authName").style.display=mode==="register"?"block":"none";document.getElementById("tabLogin").classList.toggle("selected",mode==="login");document.getElementById("tabRegister").classList.toggle("selected",mode==="register");let box=document.getElementById("authCaptchaBox");if(box){box.style.display=mode==="register"?"block":"none";if(mode==="register")drawAuthCaptcha()}}
+function drawAuthCaptcha(){let c=document.getElementById("authCaptchaCanvas");if(!c)return;let ctx=c.getContext("2d"),code=String(Math.floor(1000+Math.random()*9000));window._capAns=Number(code);ctx.fillStyle="#111";ctx.fillRect(0,0,130,44);for(let i=0;i<5;i++){ctx.strokeStyle="rgba(181,242,61,0.28)";ctx.beginPath();ctx.moveTo(Math.random()*130,Math.random()*44);ctx.lineTo(Math.random()*130,Math.random()*44);ctx.stroke()}for(let i=0;i<22;i++){ctx.fillStyle="rgba(181,242,61,0.35)";ctx.fillRect(Math.random()*130,Math.random()*44,2,2)}for(let i=0;i<4;i++){ctx.save();ctx.translate(22+i*26,24);ctx.rotate((Math.random()-0.5)*0.55);ctx.font="bold 24px monospace";ctx.fillStyle="#b5f23d";ctx.fillText(code[i],-7,8);ctx.restore()}document.getElementById("authCaptchaInput").value=""}
+
+  let _rc="",_re="";
+async function sendCode(){
+  let e=authEmail.value.trim().toLowerCase();
+  if(!e)return notify("Введите Email");
+  let u=data.users.find(x=>x.email===e);
+  if(!u)return notify("Email не найден");
+  _re=e;
+  _rc=String(Math.floor(1000+Math.random()*9000));
+  let t=new Date(Date.now()+9e5).toTimeString().slice(0,5);
+  await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      service_id:"service_tve1hgn",
+      template_id:"template_wvracay",
+      user_id:"cv5yI1ZkPrDs72XT5",
+      template_params:{email:e,passcode:_rc,time:t}
+    })
+  });
+  resetBox.style.display="block";
+  notify("Код отправлен на "+e);
+}
+function confirmReset(){
+  if(resetCode.value.trim()!==_rc)return notify("Неверный код из письма");
+  let p=resetNewPass.value.trim();
+  if(p.length<6)return notify("Пароль от 6 символов");
+  let u=data.users.find(x=>x.email===_re);
+  if(u){u.pass=p;save();resetBox.style.display="none";notify("Пароль изменён! Входим...");authPassword.value=p;submitAuth();}
+}
+function submitAuth(){let email=document.getElementById("authEmail").value.trim().toLowerCase(),pass=document.getElementById("authPassword").value,name=document.getElementById("authName").value.trim();let err=document.getElementById("authError");if(!email||!pass){err.textContent="Заполните email и пароль.";return}if(authMode==="register"){if(pass.length<6){err.textContent="Пароль должен содержать минимум 6 символов.";return}if(Number(document.getElementById("authCaptchaInput")?.value)!==window._capAns){err.textContent="Неверный ответ на проверочный пример.";return;}
+let mBox=document.getElementById("authMailCodeBox"),mInp=document.getElementById("authMailCodeInput");
+if(mBox&&mBox.style.display==="none"){
+  if(data.users.find(u=>u.email===email)){err.textContent="Этот email уже зарегистрирован.";return;}
+  window._regCode=String(Math.floor(1000+Math.random()*9000));
+  window._regEmail=email;
+  let t=new Date(Date.now()+9e5).toTimeString().slice(0,5);
+  err.style.color="#b5f23d";err.textContent="Отправляем код подтверждения на "+email+"...";fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:"service_tve1hgn",template_id:"template_wvracay",user_id:"cv5yI1ZkPrDs72XT5",template_params:{email:email,passcode:window._regCode,time:t}})}).catch(()=>{});
+  mBox.style.display="block";mInp.value="";
+  err.textContent="Код отправлен на "+email+". Введите его ниже и нажмите «Продолжить».";
+  return;
+}
+if(mBox&&mBox.style.display==="block"){
+  if(mInp.value.trim()!==window._regCode||email!==window._regEmail){err.style.color="#ff6b6b";err.textContent="Неверный код из письма. Проверьте почту.";return;}
+  mBox.style.display="none";err.style.color="";
+}
+
+if(data.users.find(u=>u.email===email)){err.textContent="Этот email уже зарегистрирован в демо.";return}user={email,name:name||email.split("@")[0],role:"user"};data.users.push({email,name:user.name,pass});save();closeModal("authBg");notify("Демо-профиль создан");openProfile()}else{let u=data.users.find(u=>u.email===email&&u.pass===pass);if(!u){err.textContent="Не нашли демо-аккаунт. Зарегистрируйтесь или проверьте данные.";return}user={email:u.email,name:u.name,role:"user"};closeModal("authBg");notify("Вы вошли");openProfile()}}
+function openProfile(){if(!user){openAuth("login");return}openModal("profileBg");let orders=data.orders?.filter(o=>o.email===user.email);document.getElementById("profileHeading").textContent="Привет, "+user.name;document.getElementById("profileContent").innerHTML=`<div class="dashboard-grid"><div class="dashmetric"><b>${orders.length}</b><small>Заявки</small></div><div class="dashmetric"><b>${data.services.filter(s=>s.seller===user.name).length}</b><small>Мои услуги</small></div><div class="dashmetric"><b>Профиль</b><small>${safe(user.email)}</small></div></div><div class="modal-actions"><button class="btn" onclick="closeModal('profileBg')">Закрыть</button><button class="btn lime" onclick="closeModal('profileBg');openCreate()">Разместить услугу +</button></div><h3>Мои заявки</h3>${orders.length?orders.map(o=>`<p class="notice"><b>${safe(o.service)}</b> · ${safe(o.status)} · ${money(o.price)}</p>`).join(""):"<p class='notice'>Пока заявок нет. Выберите услугу и нажмите «Заказать».</p>"}<h3>Мои объявления</h3>${data.services.filter(s=>s.seller===user.name).length?data.services.filter(s=>s.seller===user.name).map(s=>`<p class="notice" style="display:flex;justify-content:space-between;align-items:center"><span><b>${safe(s.title)}</b> · ${money(s.price)}</span><button class="btn" style="padding:4px 10px;border-color:#ff4d4d;color:#ff4d4d" onclick="deleteMyService(${s.id})">Удалить</button></p>`).join(""):"<p class='notice'>У вас пока нет размещённых объявлений.</p>"}
+}`}
+function deleteMyService(id){if(!confirm("Удалить вашу услугу?"))return;data.services=data.services.filter(s=>s.id!==id);save();render();openProfile();notify("Услуга удалена")}
+function deleteMyOrder(id){if(!confirm("Удалить вашу заявку?"))return;data.orders=data.orders.filter(o=>o.id!==id);save();render();openProfile();notify("Заявка удалена")}
 function openCreate(){if(!user){openAuth("register");return}openModal("createBg");document.getElementById("newSeller").value=user.name}
 const CAT_IMG={"Дизайн":"https://unsplash.com","Разработка":"https://unsplash.com","Фото и видео":"https://unsplash.com","Маркетинг":"https://unsplash.com","Тексты":"https://unsplash.com","Бизнес":"https://unsplash.com","Музыка":"https://unsplash.com"};
 let tempImg="";function handleImg(e){let f=e.files&&e.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas"),w=600,h=Math.round(im.height*(w/im.width));c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);tempImg=c.toDataURL("image/jpeg",0.72)};im.src=ev.target.result};r.readAsDataURL(f)}
-function createService(){let title=document.getElementById("newTitle").value.trim(),desc=document.getElementById("newDesc").value.trim(),price=Number(document.getElementById("newPrice").value),seller=document.getElementById("newSeller").value.trim(),contact=document.getElementById("newContact").value.trim(),cat=document.getElementById("newCategory").value,err=document.getElementById("createError");if(!title||!desc||!price||price<1||!seller||!contact){err.textContent="Заполните все поля, телефон/MAX и цену.";return}data.services.push({id:Date.now(),title,category:cat,desc,price,seller,contact,img:tempImg,rating:5,reviews:0,tag:"Новое предложение",cover:["c1","c2","c3","c4"][data.services.length%4]});tempImg="";let fi=document.getElementById("newImg");if(fi)fi.value="";document.getElementById("newContact").value="";
-save();render();closeModal("createBg");notify("Услуга опубликована!")}
-function orderService(id){if(!user){openAuth('register');notify("Сначала зарегистрируйтесь или войдите");return}selectedService=data.services.find(s=>s.id===id);if(!selectedService)return;document.getElementById("orderTitle").textContent=selectedService.title;document.getElementById("orderName").value=user?.name||"";document.getElementById("orderContact").value=user?.email||"";document.getElementById("orderDetails").value="";document.getElementById("orderError").textContent="";openModal("orderBg")}
-function openCustomOrder(){if(!user){openAuth('register');notify("Сначала зарегистрируйтесь или войдите");return}selectedService={id:0,title:"Свободный заказ от клиента",seller:"Биржа заявок",price:1500,contact:"любой мастер"};document.getElementById("orderTitle").textContent="Разместить заказ на бирже (укажите ваш бюджет в описании)";document.getElementById("orderName").value=user?.name||"";document.getElementById("orderContact").value=user?.email||"";document.getElementById("orderDetails").value="";document.getElementById("orderError").textContent="";openModal("orderBg")}
+function createService(){let title=document.getElementById("newTitle").value.trim(),desc=document.getElementById("newDesc").value.trim(),price=Number(document.getElementById("newPrice").value),seller=document.getElementById("newSeller").value.trim(),contact=document.getElementById("newContact").value.trim(),cat=document.getElementById("newCategory").value,err=document.getElementById("createError");if(!title||!desc||!price||price<1||!seller||!contact){err.textContent="Заполните все поля, телефон/MAX и цену.";return}if(/(@|http|www\.|\.ru|\.com|t\.me|wa\.me|vk\.com|телеграм|ватсап|звон|\+?\d[\d\s\-()]{6,})/i.test(title+" "+desc)){
+  err.textContent="Нельзя указывать телефоны, ссылки и мессенджеры в описании.";
+  return;
+if(location.protocol!=="file:" && !document.querySelector('[name="cf-turnstile-response"]')?.value){
+  err.textContent="Подтвердите, что вы не робот.";
+  return;
+}
 
+}
+data.services.push({id:Date.now(),title,category:cat,desc,price,seller,contact,img:tempImg,rating:5,reviews:0,tag:"Новое предложение",cover:["c1","c2","c3","c4"][data.services.length%4]});tempImg="";let fi=document.getElementById("newImg");if(fi)fi.value="";document.getElementById("newContact").value="";
+save();render();closeModal("createBg");notify("Услуга опубликована!")}
+function orderService(id){if(!user){openAuth('register');notify("Сначала зарегистрируйтесь или войдите");return}selectedService=data.services.find(s=>s.id===id);if(!selectedService)return;document.getElementById("orderTitle").textContent=selectedService.title;document.getElementById("orderName").value=user?.name||"";document.getElementById("orderContact").value=user?.email||"";document.getElementById("orderDetails").value="";document.getElementById("orderError").textContent="";document.getElementById("serviceViewBox").style.display="block";
+document.getElementById("customOrderBox").style.display="none";
+document.getElementById("orderTag").textContent="Описание услуги";
+document.getElementById("orderDescText").textContent=selectedService.desc||"Описание не указано.";
+document.getElementById("orderSellerName").textContent=selectedService.seller||"Исполнитель";
+document.getElementById("orderPriceText").textContent=(selectedService.price||0)+" ₽";
+document.getElementById("orderLockedContact").innerHTML="🔒 Контакты (телефон / MAX) скрыты до оплаты";
+document.getElementById("unlockBtn").style.display="block";
+openModal("orderBg")}
+function openCustomOrder(){if(!user){openAuth('register');notify("Сначала зарегистрируйтесь или войдите");return}selectedService={id:0,title:"Свободный заказ от клиента",seller:"Биржа заявок",price:1500,contact:"любой мастер"};document.getElementById("orderTitle").textContent=" на бирже (укажите ваш бюджет в Разместить объявление описании)";document.getElementById("orderName").value=user?.name||"";document.getElementById("orderContact").value=user?.email||"";document.getElementById("orderDetails").value="";document.getElementById("orderError").textContent="";document.getElementById("serviceViewBox").style.display="none";
+document.getElementById("customOrderBox").style.display="block";
+document.getElementById("orderTag").textContent="Новый заказ";
+openModal("orderBg")}
+
+
+function unlockContacts(){
+  if(!selectedService)return;
+  if(location.protocol==="file:"){
+    document.getElementById("orderLockedContact").innerHTML="✅ Контакты: <span style='color:#fff'>"+(selectedService.contact||"не указан")+"</span>";
+    document.getElementById("unlockBtn").style.display="none";
+    return;
+  }
+  if(typeof payWithYookassa==="function") payWithYookassa(150,"Открытие контактов: "+selectedService.title,selectedService.id);
+}
 function submitOrder(){if(!selectedService)return;let name=document.getElementById("orderName").value.trim(),contact=document.getElementById("orderContact").value.trim(),details=document.getElementById("orderDetails").value.trim();if(!name||!contact||!details){document.getElementById("orderError").textContent="Укажите имя, контакт и описание задачи.";return}let sc=selectedService.contact||"не указан";let order={id:Date.now(),service:selectedService.title,seller:selectedService.seller+" ("+sc+")",price:selectedService.price,name,contact,details,email:user?.email||contact,status:"Новая заявка",commission:selectedService.price*.1};if(!data.orders)data.orders=[];data.orders.push(order);save();fetch("https://formspree.io/f/mljbkarr",
 {method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({Услуга:order.service,Исполнитель:order.seller,Цена:order.price+" ₽",Клиент:order.name,Контакт:order.contact,Задача:order.details})}).catch(()=>{});closeModal("orderBg");notify("Заявка отправлена! Мы скоро свяжемся с вами.");if(user)openProfile();renderPublicOrders()}
 function openAdmin(){openModal("adminBg");document.getElementById("adminContent").innerHTML=`<div class="field"><label>Пароль администратора</label><input id="adminPass" type="password" placeholder="Введите пароль"></div><div id="adminErr" class="notice"></div><button class="btn lime" onclick="adminLogin()">Войти в админку ↗</button>`}
@@ -130,7 +259,7 @@ document.addEventListener("click",function(e){if(e.target.closest("button,a,inpu
         ФИО: Иванов Вячеслав Геннадьевич <br>
         ИНН: 381205643162 <br>
         Телефон: +7(964)8001521 <br>
-        E-mail: raduzka2007@gmail.com
+        E-mail: norva.market@mail.ru
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -155,13 +284,13 @@ document.addEventListener("click",function(e){if(e.target.closest("button,a,inpu
     Настоящий документ является официальным предложением самозанятого гражданина Иванов Вячеслав Геннадьевич (ИНН 381205643162), именуемого в дальнейшем «Исполнитель», заключить договор на оказание информационных услуг с любым дееспособным лицом («Заказчик»).</p>
     
     <p><strong>2. Предмет договора</strong><br>
-    Исполнитель обязуется предоставить Заказчику информационную услугу в виде доступа к контактным данным (номеру телефона) автора выбранной на сайте заявки, а Заказчик обязуется оплатить эту услугу.</p>
+    Исполнитель обязуется предоставить Заказчику информационную услугу в виде доступа к контактным данным (номеру телефона) автора выбранной на сайте заявки, а Заказчик обязуется оплатить эту услугу. Исполнитель (владелец сайта) не является стороной сделок, заключаемых между пользователями сервиса, и не несёт ответственности за их налоговые обязательства.
     
     <p><strong>3. Стоимость и порядок оплаты</strong><br>
     Стоимость доступа к контактным данным одной заявки указана на сайте и составляет 150 рублей. Оплата производится безналичным способом через платёжный сервис ЮKassa (банковская карта, СБП). После оплаты Заказчику формируется чек в приложении «Мой налог».</p>
     
     <p><strong>4. Порядок оказания услуги и возврат средств</strong><br>
-    Услуга считается оказанной в полном объёме в момент отображения контактного номера телефона в интерфейсе сайта после подтверждения оплаты. Возврат денежных средств возможен в случае технического сбоя на стороне сервиса, из-за которого контактные данные не были отображены после списания оплаты, по обращению на e-mail: raduzka2007@gmail.com или по телефону:+79648001521.</p>
+    Услуга считается оказанной в полном объёме в момент отображения контактного номера телефона в интерфейсе сайта после подтверждения оплаты. Возврат денежных средств возможен в случае технического сбоя на стороне сервиса, из-за которого контактные данные не были отображены после списания оплаты, по обращению на e-mail: norva.market@mail.ru или по телефону:+79648001521.</p>
   </div>
 </div>
 </body>
