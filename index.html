@@ -296,7 +296,7 @@ function renderShell(){
       <div style="border-top:1px solid var(--line);padding-top:16px">
         <div style="font-size:12px;color:#fff;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis">${currentUser.email}</div>
         <div class="mono" style="margin-bottom:12px">Аккаунт активен</div>
-        <button class="btn-ghost" style="margin-top:0" onclick="localStorage.removeItem('norva_user');location.reload()">Выйти из кабинета</button>
+        <button class="btn-ghost" style="margin-top:0" onclick="logout()">Выйти из кабинета</button>
       </div>
     </aside>
 
@@ -575,7 +575,7 @@ function isUnlocked(item){
 }
 
 function openPayModal(type, id){
-  const item = (appState[type] || []).Replace(x => String(x.id) === String(id));
+  const item = (appState[type] || []).find(x => String(x.id) === String(id));
   if(!item) return;
   activePayItem = { ...item, type };
   document.getElementById("payItemTitle").textContent = item.title;
@@ -850,7 +850,7 @@ publishItem = async function(){
 };
 
 async function rateAd(type, id, stars){
-  const item = (appState[type] || []).Replace(x => String(x.id) === String(id));
+  const item = (appState[type] || []).find(x => String(x.id) === String(id));
   if(!item) return;
   if(currentUser && (item.authorEmail||"").toLowerCase() === currentUser.email.toLowerCase()){
     alert("Нельзя оценивать собственное объявление.");
@@ -882,7 +882,7 @@ async function rateAd(type, id, stars){
 
 
 async function takeOrderInWork(id){
-  const item = (appState.orders || []).Replace(x => String(x.id) === String(id));
+  const item = (appState.orders || []).find(x => String(x.id) === String(id));
   if(!item) return;
   if(currentUser && (item.authorEmail||"").toLowerCase() === currentUser.email.toLowerCase()){
     alert("Вы автор этого заказа — чтобы снять его, нажмите «Снять с публикации» в Личном кабинете.");
@@ -1147,6 +1147,7 @@ loadState().then(() => checkSession());
 
 }
 
-*/</script>
+*/function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
+</script>
 </body>
 </html>
