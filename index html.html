@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NØRVA — Вход в платформу</title>
+<style>
+@import url('https://googleapis.com');
+:root{--bg:#080a08;--panel:#111411;--panel2:#171b16;--line:#252c23;--ink:#f4f5ef;--muted:#9ba397;--lime:#b8ff35;--lime2:#8ad41b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.mono{font:11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+
+/* ЭКРАН ВХОДА (AUTH GATE) */
+.auth-screen{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-left{display:flex;flex-direction:column;justify-content:space-between;padding:40px 60px;background:#080a08;border-right:1px solid var(--line)}
+.brand{font-size:28px;font-weight:900;letter-spacing:-.09em}
+.brand i{font-style:normal;color:var(--lime)}
+.auth-box{max-width:380px;width:100%;margin:auto}
+.auth-box h1{font-size:32px;letter-spacing:-.05em;margin:0 0 8px;font-weight:800}
+.auth-box p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 24px}
+.field{display:grid;gap:8px;margin-bottom:16px}
+.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.field input{width:100%;border:1px solid #303a2c;background:#141813;color:#f4f5ef;border-radius:12px;padding:14px 16px;outline:none;font-size:14px;transition:.2s}
+.field input:focus{border-color:var(--lime)}
+.btn-main{width:100%;border:0;border-radius:12px;background:var(--lime);color:#11150c;padding:15px;font-size:14px;font-weight:800;transition:.2s}
+.btn-main:hover{background:#d0ff81}
+.btn-ghost{width:100%;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);padding:12px;font-size:12px;font-weight:600;margin-top:10px}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.err-msg{color:#ff6b6b;font-size:12px;margin-bottom:12px;min-height:16px}
+.ok-msg{color:var(--lime);font-size:12px;margin-bottom:12px}
+
+/* ПРАВАЯ КОЛОНКА С ТВОИМ 3D-ШАРОМ */
+.auth-right{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#293c16 0,#121911 45%,#080a08 80%)}
+.sphere-wrap{position:relative;width:360px;height:360px;display:grid;place-items:center;margin-bottom:28px}
+.sphere{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#e0ffad 0,#9fd933 8%,#486c1d 34%,#18250e 65%,#080a08 79%);box-shadow:inset -28px -24px 60px #000b,0 0 90px #9eea2535}
+.ring{position:absolute;inset:23% -10%;border:2px solid #b9ff356d;border-radius:50%;transform:rotate(-30deg) scaleY(.42);box-shadow:0 0 20px #9aff3830}
+.ring.r2{inset:10% -17%;transform:rotate(40deg) scaleY(.4);border-color:#b9ff352f}
+.promo-card{text-align:center;max-width:420px;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid #334322;background:#131a0c;border-radius:99px;color:var(--lime);font-size:11px;margin-bottom:16px}
+.led{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.promo-card h2{font-size:34px;letter-spacing:-.05em;line-height:1.05;margin:0 0 12px}
+.promo-card h2 em{font-style:normal;color:var(--lime)}
+.promo-card p{color:#b4bbb0;font-size:14px;line-height:1.6;margin:0}
+
+/* КАБИНЕТ (ПОКА ЗАГЛУШКА ДЛЯ ЭТАПА 2) */
+.app-shell{display:none;min-height:100vh;grid-template-columns:260px 1fr}
+.sidebar{background:#0d100d;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.nav-list{display:grid;gap:6px;margin-top:28px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;color:#b4bbb0;font-size:13px;font-weight:600;border:1px solid transparent;background:none;text-align:left;width:100%}
+.nav-item:hover{background:#151a14;color:#fff}
+.nav-item.active{background:#182310;border-color:#3a4f24;color:var(--lime)}
+.main-area{padding:32px 40px;max-width:1200px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-head h2{margin:0;font-size:28px;letter-spacing:-.05em}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.box-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+
+.mode-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.mode-btn{padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:#141813;color:#b4bbb0;font-size:13px;font-weight:700}
+.mode-btn.active{background:var(--lime);border-color:var(--lime);color:#11150c}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field select,.field textarea{width:100%;border:1px solid #303a2c;background:#141813;color:#f4f5ef;border-radius:12px;padding:13px 15px;outline:none;font-size:13px}
+.field select:focus,.field textarea:focus{border-color:var(--lime)}
+.field textarea{min-height:95px;resize:vertical}
+.filter-bar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.filter-bar select,.filter-bar input{border:1px solid #303a2c;background:#141813;color:#f4f5ef;border-radius:12px;padding:11px 14px;outline:none;font-size:13px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.item-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;padding:4px 10px;border-radius:99px;background:#1a2216;border:1px solid #2e3d24;color:var(--lime)}
+.item-title{font-size:17px;font-weight:800;margin:0;line-height:1.3}
+.item-desc{font-size:13px;color:#b4bbb0;line-height:1.5;margin:0}
+.item-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;gap:10px}
+.item-price{font-size:16px;font-weight:800;color:var(--lime)}
+.pager{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.page-btn{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#141813;color:#f4f5ef;font-size:13px;font-weight:700}
+.page-btn.active{background:var(--lime);color:#11150c;border-color:var(--lime)}
+.card-img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1px solid var(--line)}
+.contact-box{background:#162210;border:1px solid #354c22;color:var(--lime);padding:9px 12px;border-radius:10px;font-size:13px;font-weight:700;word-break:break-all}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal-box{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+
+
+@media(max-width:750px){.form-grid{grid-template-columns:1fr}}
+
+@media(max-width:850px){.app-shell{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:16px}.nav-list{grid-template-columns:repeat(2,1fr);margin-top:14px}.main-area{padding:20px}}
+
+
+@media(max-width:900px){.auth-screen{grid-template-columns:1fr}.auth-right{display:none}.auth-left{padding:28px 22px}}
+</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head>
+<body>
+
+<!-- ЭКРАН 1: ВХОД ПО EMAIL И КОДУ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-left">
+    <div class="brand">NØRVA<i>.</i></div>
+
+    <div class="auth-box">
+      <!-- Шаг 1: Ввод Email -->
+      <div id="stepEmail">
+        <h1>Вход в NØRVA</h1>
+        <p>Введите вашу почту — мы отправим одноразовый код для безопасного входа в кабинет.</p>
+        <div class="field">
+          <label>Электронная почта</label>
+          <input id="loginEmail" type="email" placeholder="name@example.com" onkeydown="if(event.key==='Enter')sendLoginCode()">
+        </div>
+        <div class="err-msg" id="emailErr"></div>
+        <button class="btn-main" id="sendCodeBtn" onclick="sendLoginCode()">Продолжить ↗</button>
+      </div>
+
+      <!-- Шаг 2: Ввод кода из письма -->
+      <div id="stepCode" style="display:none">
+        <h1>Введите код</h1>
+        <p>Мы отправили 4-значный код на <b id="targetEmailText" style="color:#fff"></b></p>
+        <div class="field">
+          <label>Код подтверждения</label>
+          <input id="loginCodeInput" type="text" maxlength="4" placeholder="• • • •" style="letter-spacing:8px;font-size:20px;text-align:center;font-weight:800" onkeydown="if(event.key==='Enter')verifyLoginCode()">
+        </div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAAGePwgl6AYUj5RsX" data-theme="dark" style="margin-bottom:14px"></div><div class="err-msg" id="codeErr"></div>
+        <button class="btn-main" onclick="verifyLoginCode()">Войти в кабинет ↗</button>
+        <button class="btn-ghost" onclick="backToEmail()">← Изменить почту</button>
+      </div>
+    </div>
+
+    <div class="mono">NØRVA MARKET · ИРКУТСК И ВСЯ РОССИЯ</div>
+  </div>
+
+  <!-- ПРАВАЯ РЕКЛАМНАЯ ЧАСТЬ С 3D-ШАРОМ -->
+  <div class="auth-right">
+    <div class="sphere-wrap">
+      <div class="sphere"></div>
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+    </div>
+    <div class="promo-card">
+      <div class="pill"><span class="led"></span> Биржа услуг нового поколения</div>
+      <h2>Найди лучшего <em>специалиста.</em></h2>
+      <p>Размещайте задачи по городам, находите проверенных мастеров или предлагайте свои услуги в едином рабочем кабинете.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ЭКРАН 2: РАБОЧИЙ КАБИНЕТ (ЗАПОЛНИМ НА ЭТАПЕ 2) -->
+<div class="app-shell" id="appShell"></div>
+<footer style="text-align:center;padding:18px 14px;font-size:12px;color:#8e9689;border-top:1px solid #262c22;margin-top:24px;line-height:1.6">
+  © 2026 NØRVA • Самозанятый Иванов Вячеслав Геннадьевич • ИНН 381205643162 • Тел: +7 (964) 800-15-21 • norva.market@mail.ru •
+  <a href="#" onclick="document.getElementById('ofertaModal').classList.add('open');return false;" style="color:#c7f36b;text-decoration:underline;font-weight:700">Публичная оферта и Политика ПДн</a>
+</footer>
+
+<div class="modal-bg" id="ofertaModal">
+  <div class="modal-box" style="max-width:640px;max-height:84vh;overflow-y:auto">
+    <div class="mono" style="color:var(--lime);margin-bottom:6px">Официальный документ (ред. 2026 г.)</div>
+    <h3 style="margin:0 0 12px;font-size:19px">Публичная оферта о заключении договора возмездного оказания информационных услуг</h3>
+    <div style="font-size:12px;color:#c8cec4;line-height:1.65">
+      <p><b>1. Общие положения и статус Исполнителя.</b> Настоящий документ в соответствии со ст. 435 и п. 2 ст. 437 Гражданского кодекса РФ является официальной публичной офертой плательщика налога на профессиональный доход (самозанятого, ФЗ от 27.11.2018 № 422-ФЗ) <b>Иванова Вячеслава Геннадьевича</b> (ИНН <b>381205643162</b>, далее — «Исполнитель») заключить договор на оказание информационных услуг на платформе <b>norva-market.ru</b> («Сервис») с любым дееспособным лицом («Заказчик»).</p>
+      <p><b>2. Акцепт оферты.</b> Полным и безоговорочным акцептом настоящей Оферты (ст. 438 ГК РФ) является совершение Заказчиком конклюдентных действий: регистрация на Сервисе, размещение объявления либо нажатие кнопки оплаты и перечисление вознаграждения за доступ к контактным данным.</p>
+      <p><b>3. Предмет договора и ограничение ответственности.</b><br>
+      3.1. Исполнитель оказывает Заказчику информационную услугу по предоставлению доступа к контактным данным (номеру телефона, мессенджеру или e-mail) автора выбранного на Сервисе объявления.<br>
+      3.2. Сервис является информационной площадкой (ст. 10.5 ФЗ «Об информации»). Исполнитель <b>не является стороной сделок</b>, заключаемых между пользователями, не выступает агентом, подрядчиком или поручителем, не проверяет квалификацию авторов объявлений и <b>не несёт ответственности</b> за качество, сроки, безопасность работ/услуг, финансовые расчёты между пользователями, а также за их налоговые обязательства.</p>
+      <p><b>4. Стоимость, порядок оплаты и момент оказания услуги.</b><br>
+      4.1. Стоимость доступа к контактным данным одного объявления составляет <b>150 (сто пятьдесят) рублей 00 копеек</b> (НДС не облагается на основании ч. 8 ст. 2 ФЗ № 422-ФЗ).<br>
+      4.2. Оплата производится безналично через платёжный сервис ЮKassa (банковские карты, СБП). После поступления оплаты Исполнитель формирует электронный чек в приложении «Мой налог».<br>
+      4.3. На основании ст. 779 и ст. 781 ГК РФ <b>услуга считается оказанной Исполнителем в полном объёме и надлежащего качества в момент отображения контактных данных</b> автора объявления в интерфейсе Сервиса после подтверждения платежа.</p>
+      <p><b>5. Условия возврата денежных средств.</b><br>
+      5.1. Поскольку информационная услуга потребляется в момент предоставления доступа к контактам, возврат уплаченных средств после открытия контакта не производится, за исключением документально подтверждённого технического сбоя на стороне Сервиса, при котором контакты не отобразились после списания денежных средств.<br>
+      5.2. Несостоявшаяся сделка, отказ автора объявления от сотрудничества или спор о качестве работ не являются основанием для возврата стоимости информационного доступа.</p>
+      <p><b>6. Правила публикации, отзывы и модерация.</b><br>
+      6.1. Пользователям запрещено размещать недостоверную информацию, спам, дублирующиеся контакты, сведения, нарушающие законодательство РФ, а также оскорбления в отзывах.<br>
+      6.2. Исполнитель вправе в одностороннем порядке без предварительного уведомления и выплаты компенсаций удалять любые объявления и отзывы, а также ограничивать доступ аккаунтов при выявлении нарушений или поступлении обоснованных жалоб.</p>
+      <p><b>7. Согласие на обработку персональных данных (152-ФЗ).</b> Размещая объявление и указывая свои контактные данные, Пользователь выражает осознанное согласие на их хранение, обработку Исполнителем и передачу третьим лицам (пользователям Сервиса), оплатившим доступ к контактам, в целях установления деловой связи.</p>
+      <p><b>8. Реквизиты Исполнителя и порядок рассмотрения обращений.</b><br>
+      Самозанятый: <b>Иванов Вячеслав Геннадьевич</b> • ИНН: <b>381205643162</b><br>
+      E-mail для претензий и обращений: <b>norva.market@mail.ru</b> • Телефон: <b>+7 (964) 800-15-21</b></p>
+    </div>
+    <button class="btn-main" style="margin-top:16px" onclick="document.getElementById('ofertaModal').classList.remove('open')">Ознакомлен и закрыть ✕</button>
+  </div>
+</div>
+
+  
+<div class="modal-bg" id="adminModal">
+  <div class="modal-box">
+    <div class="mono" style="color:#ff6b6b;margin-bottom:6px">Вход для администратора</div>
+    <h3 style="margin:0 0 12px;font-size:20px">Панель модерации NORVA</h3>
+    <div class="field"><label>Пароль администратора</label><input id="adminPassInp" type="password" placeholder="Введите ADMIN_PASSWORD"></div>
+    <div id="adminErr" class="err-msg"></div>
+    <button class="btn-main" onclick="submitAdminLogin()">Войти в админ-режим ↗</button>
+    <button class="btn-ghost" onclick="document.getElementById('adminModal').classList.remove('open')">Отмена</button>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="payModal">
+  <div class="modal-box">
+    <div class="mono" style="color:var(--lime);margin-bottom:6px">Доступ к контактам</div>
+    <h3 id="payItemTitle" style="margin:0 0 10px;font-size:20px"></h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px">После оплаты <b>150 ₽</b> вам сразу откроется прямой телефон, Telegram или WhatsApp автора объявления.</p>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#b4bbb0;margin-bottom:16px;cursor:pointer">
+      <input type="checkbox" id="payAgree" checked style="margin-top:2px">
+      <span>Согласен с условиями оферты и политикой обработки данных</span>
+    </label>
+    <div id="payErr" class="err-msg"></div>
+    <button class="btn-main" id="payConfirmBtn" onclick="startYookassaPay()">Оплатить 150 ₽ через ЮKassa ↗</button>
+    <button class="btn-ghost" onclick="closePayModal()">Отмена</button>
+  </div>
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem("norva_user") || "null");
+let generatedCode = "";
+let pendingEmail = "";
+
+function checkSession(){
+  if(currentUser && currentUser.email){
+    document.getElementById("authScreen").style.display = "none";
+   document.getElementById("appShell").style.display = "grid";renderShell();
+
+  }else{
+    document.getElementById("authScreen").style.display = "grid";
+    document.getElementById("appShell").style.display = "none";
+  }
+}
+
+async function sendLoginCode(){
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const err = document.getElementById("emailErr");
+  const btn = document.getElementById("sendCodeBtn");
+  err.textContent = "";
+  if(!email || !email.includes("@")){
+    err.textContent = "Введите корректный адрес электронной почты.";
+    return;
+  }
+  generatedCode = String(Math.floor(1000 + Math.random() * 9000));
+  pendingEmail = email;
+  const timeStr = new Date(Date.now() + 9e5).toTimeString().slice(0,5);
+
+  btn.disabled = true;
+  btn.textContent = "Отправляем код...";
+  try{
+    await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        service_id:"service_tve1hgn",
+        template_id:"template_wvracay",
+        user_id:"cv5yI1ZkPrDs72XT5",
+        template_params:{email:email,passcode:generatedCode,time:timeStr}
+      })
+    });
+  }catch(e){}
+  btn.disabled = false;
+  btn.textContent = "Продолжить ↗";
+
+  document.getElementById("targetEmailText").textContent = email;
+  document.getElementById("stepEmail").style.display = "none";
+  document.getElementById("stepCode").style.display = "block";
+  document.getElementById("loginCodeInput").value = "";
+  document.getElementById("loginCodeInput").focus();
+}
+
+function verifyLoginCode(){
+  const val = document.getElementById("loginCodeInput").value.trim();
+  const err = document.getElementById("codeErr");
+ const cfToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
+if(location.protocol !== "file:" && !cfToken){
+  err.textContent = "Подтвердите, что вы не робот (капча).";
+  return;
+}
+if(val !== generatedCode){
+
+    err.textContent = "Неверный код из письма. Проверьте почту.";
+    return;
+  }
+  currentUser = {email: pendingEmail, name: pendingEmail.split("@")[0]};
+  localStorage.setItem("norva_user", JSON.stringify(currentUser));
+checkSession();
+  }
+function renderShell(){
+  document.getElementById("appShell").innerHTML = `
+    <aside class="sidebar">
+      <div>
+        <div class="brand">NØRVA<i>.</i></div>
+        <div class="nav-list">
+          <button class="nav-item active" data-tab="services" onclick="switchTab('services')">🛠 Услуги (исполнители)</button>
+          <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">📋 Свежие заказы</button>
+          <button class="nav-item" data-tab="create" onclick="switchTab('create')">➕ Разместить объявление</button>
+          <button class="nav-item" data-tab="payments" onclick="switchTab('payments')">💳 История платежей</button>
+          <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">👤 Личный кабинет</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line);padding-top:16px">
+        <div style="font-size:12px;color:#fff;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis">${currentUser.email}</div>
+        <div class="mono" style="margin-bottom:12px">Аккаунт активен</div>
+        <button class="btn-ghost" style="margin-top:0" onclick="logout()">Выйти из кабинета</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+           <div class="tab-panel active" id="tab-services">
+        <div class="page-head"><h2>Услуги специалистов</h2></div>
+        <div class="filter-bar">
+          <select id="filterCityServices" onchange="renderFeeds()"></select>
+          <select id="filterCatServices" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+        </div>
+        <div class="cards-grid" id="servicesGrid"></div>
+        <div class="pager" id="servicesPager"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-orders">
+        <div class="page-head"><h2>Свежие заказы от клиентов</h2></div>
+        <div class="filter-bar">
+          <select id="filterCityOrders" onchange="renderFeeds()"></select>
+          <select id="filterCatOrders" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+        </div>
+        <div class="cards-grid" id="ordersGrid"></div>
+        <div class="pager" id="ordersPager"></div>
+      </div>
+
+
+           <div class="tab-panel" id="tab-create">
+        <div class="page-head"><h2>Разместить объявление</h2></div>
+        <div class="box-card" style="max-width:720px">
+          <div class="mode-tabs">
+            <button class="mode-btn active" id="modeOrderBtn" onclick="setCreateMode('order')">🔍 Найти исполнителя (Заказ)</button>
+            <button class="mode-btn" id="modeServiceBtn" onclick="setCreateMode('service')">🛠 Предложить услугу</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Заголовок</label><input id="pubTitle" placeholder="Например: Сделать сайт-визитку"></div>
+            <div class="field"><label>Город</label><select id="pubCity"></select></div>
+            <div class="field"><label>Категория</label><select id="pubCat"><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select></div>
+            <div class="field"><label>Бюджет / Цена (₽)</label><input id="pubPrice" type="number" placeholder="5000"></div>
+          </div>
+          <div class="field"><label>Подробное описание</label><textarea id="pubDesc" placeholder="Опишите задачу, сроки или условия работы..."></textarea></div>
+          <div class="field"><label>Ваш контакт для связи (Telegram, WhatsApp или телефон)</label><input id="pubContact" placeholder="@username или +7 900 000-00-00"></div>
+          <div id="pubMsg" style="font-size:13px;margin-bottom:12px;color:var(--lime)"></div>
+          <button class="btn-main" style="max-width:260px" onclick="publishItem()">Опубликовать объявление ↗</button>
+        </div>
+      </div>
+
+
+            <div class="tab-panel" id="tab-payments">
+        <div class="page-head"><h2>История платежей</h2></div>
+        <div id="paymentsList"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-profile">
+        <div class="page-head"><h2>Личный кабинет</h2></div>
+        <div class="box-card" style="margin-bottom:18px">
+          <div class="mono" style="color:var(--lime);margin-bottom:6px">Ваш профиль</div>
+          <div style="font-size:18px;font-weight:800;margin-bottom:4px">${currentUser.name}</div>
+          <div style="color:var(--muted);font-size:13px">${currentUser.email}</div>
+        </div>
+        <h3 style="margin:0 0 12px;font-size:16px">Мои объявления</h3>
+        <div class="cards-grid" id="myAdsGrid" style="margin-bottom:24px"></div>
+        <h3 style="margin:0 0 12px;font-size:16px">Заказы, которые я взял в работу</h3>
+        <div class="cards-grid" id="myWorkGrid" style="margin-bottom:24px"></div>
+
+               <div class="box-card" style="font-size:12px;color:#b4bbb0;line-height:1.6">
+          <div style="font-weight:800;color:#f4f5ef;margin-bottom:6px">Реквизиты исполнителя (Самозанятый) и Публичная оферта</div>
+          ФИО: <b>Иванов Вячеслав Геннадьевич</b> • ИНН: <b>381205643162</b> (НДС не облагается, плательщик НПД)<br>
+          Телефон: <b>+7 (964) 800-15-21</b> • E-mail: <b>norva.market@mail.ru</b><br>
+          Стоимость доступа к контактам составляет <b>150 ₽</b> (ЮKassa, СБП, чек из приложения «Мой налог»).<br>
+          <details style="margin-top:10px;cursor:pointer">
+            <summary style="color:var(--lime);font-weight:700">Открыть полный текст Публичной оферты ↗</summary>
+            <!-- Полный текст публичной оферты самозанятого Иванова В.Г. -->
+          </details>
+        </div>
+
+      </div>
+
+    </main>
+  `;
+}
+
+function switchTab(tabName){
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+}
+
+function renderShell(){
+  document.getElementById("appShell").innerHTML = `
+    <aside class="sidebar">
+      <div>
+        <div class="brand">NØRVA<i>.</i></div>
+        <div class="nav-list">
+          <button class="nav-item active" data-tab="services" onclick="switchTab('services')">🛠 Услуги (исполнители)</button>
+          <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">📋 Свежие заказы</button>
+          <button class="nav-item" data-tab="create" onclick="switchTab('create')">➕ Разместить объявление</button>
+          <button class="nav-item" data-tab="payments" onclick="switchTab('payments')">💳 История платежей</button>
+          <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">👤 Личный кабинет</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line);padding-top:16px">
+        <div style="font-size:12px;color:#fff;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis">${currentUser.email}</div>
+        <div class="mono" style="margin-bottom:12px">Аккаунт активен</div>
+        <button class="btn-ghost" style="margin-top:0" onclick="logout()">Выйти из кабинета</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+           <div class="tab-panel active" id="tab-services">
+        <div class="page-head"><h2>Услуги специалистов</h2></div>
+        <div class="filter-bar">
+          <select id="filterCityServices" onchange="renderFeeds()"></select>
+          <select id="filterCatServices" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+        </div>
+        <div class="cards-grid" id="servicesGrid"></div>
+        <div class="pager" id="servicesPager"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-orders">
+        <div class="page-head"><h2>Свежие заказы от клиентов</h2></div>
+        <div class="filter-bar">
+          <select id="filterCityOrders" onchange="renderFeeds()"></select>
+          <select id="filterCatOrders" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+        </div>
+        <div class="cards-grid" id="ordersGrid"></div>
+        <div class="pager" id="ordersPager"></div>
+      </div>
+
+
+      <div class="tab-panel" id="tab-create">
+        <div class="page-head"><h2>Разместить объявление</h2></div>
+        <div class="box-card" style="max-width:720px">
+  <div class="mode-tabs">
+    <button class="mode-btn active" id="modeOrderBtn" onclick="setCreateMode('order')">🔍 Найти исполнителя (Заказ)</button>
+    <button class="mode-btn" id="modeServiceBtn" onclick="setCreateMode('service')">🛠 Предложить услугу</button>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Заголовок</label><input id="pubTitle" placeholder="Например: Сделать сайт-визитку"></div>
+    <div class="field"><label>Город</label><select id="pubCity"></select></div>
+    <div class="field"><label>Категория</label><select id="pubCat"><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select></div>
+    <div class="field"><label>Бюджет / Цена (₽)</label><input id="pubPrice" type="number" placeholder="5000"></div>
+  </div>
+  <div class="field"><label>Подробное описание</label><textarea id="pubDesc" placeholder="Опишите задачу, сроки или условия работы..."></textarea></div><div class="field"><label>Фотография (необязательно, сожмётся автоматически)</label><input id="pubImgFile" type="file" accept="image/*" onchange="previewPubImg(this)"><img id="pubImgPreview" style="display:none;max-height:140px;border-radius:10px;margin-top:8px;object-fit:cover"></div>
+
+  <div class="field"><label>Ваш контакт для связи (Telegram, WhatsApp или телефон)</label><input id="pubContact" placeholder="@username или +7 900 000-00-00"></div>
+  <div id="pubMsg" style="font-size:13px;margin-bottom:12px;color:var(--lime)"></div>
+  <button class="btn-main" style="max-width:260px" onclick="publishItem()">Опубликовать объявление ↗</button>
+</div>
+
+
+      <div class="tab-panel" id="tab-payments">
+        <div class="page-head"><h2>История платежей</h2></div>
+        <div class="box-card">Здесь будут отображаться все ваши оплаты доступа к контактам через ЮKassa.</div>
+      </div>
+
+      <div class="tab-panel" id="tab-profile">
+        <div class="page-head"><h2>Личный кабинет</h2></div>
+        <div class="box-card">Ваша почта: <b>${currentUser.email}</b>. Здесь будут ваши размещённые заказы и услуги с кнопкой «Удалить».</div>
+      </div>
+    </main>
+  `;
+}
+
+function switchTab(tabName){
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+}
+
+const CITIES = ["Удалённо","Иркутск","Москва","Санкт-Петербург","Новосибирск","Екатеринбург","Казань","Красноярск","Нижний Новгород","Челябинск","Самара","Уфа","Ростов-на-Дону","Омск","Краснодар","Воронеж","Пермь","Волгоград","Тюмень","Барнаул","Томск","Кемерово","Хабаровск","Владивосток","Улан-Удэ","Чита"];
+const FB_BASE = "https://norva-f1198-default-rtdb.firebaseio.com";
+let appState = {services:[], orders:[], payments:[]};
+let createMode = "order";
+let pendingImgData = "";
+
+function previewPubImg(input){
+  const file = input.files && input.files[0];
+  const prev = document.getElementById("pubImgPreview");
+  if(!file){ pendingImgData = ""; if(prev) prev.style.display = "none"; return; }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const maxW = 600;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      pendingImgData = canvas.toDataURL("image/jpeg", 0.72);
+      if(prev){ prev.src = pendingImgData; prev.style.display = "block"; }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+
+async function loadState(){
+  try{
+    const r = await fetch(FB_BASE + "/norva_state.json");
+    const j = await r.json();
+    if(j){
+      appState.services = Array.isArray(j.services) ? j.services : Object.values(j.services || {});
+      appState.orders = Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {});
+    }
+  }catch(e){}
+}
+
+function setCreateMode(m){
+  createMode = m;
+  document.getElementById("modeOrderBtn").classList.toggle("active", m === "order");
+  document.getElementById("modeServiceBtn").classList.toggle("active", m === "service");
+  document.getElementById("pubTitle").placeholder = m === "order" ? "Например: Нужен мастер по ремонту" : "Например: Настрою рекламу в Яндекс";
+}
+
+function initCitySelects(){
+  const sel = document.getElementById("pubCity");
+  if(sel) sel.innerHTML = CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+}
+
+async function publishItem(){
+  const title = document.getElementById("pubTitle").value.trim();
+  const city = document.getElementById("pubCity").value;
+  const category = document.getElementById("pubCat").value;
+  const price = Number(document.getElementById("pubPrice").value) || 0;
+  const desc = document.getElementById("pubDesc").value.trim();
+  const contact = document.getElementById("pubContact").value.trim();
+  const msg = document.getElementById("pubMsg");
+
+  if(!title || !desc || !contact){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Заполните заголовок, описание и контакт для связи.";
+    return;
+  }
+
+  const item = {
+    id: Date.now(),
+    title, city, category, price, desc, contact, image: pendingImgData,
+    authorEmail: currentUser.email,
+    seller: currentUser.name,
+    date: new Date().toLocaleDateString("ru-RU")
+  };
+
+  const targetList = createMode === "order" ? "orders" : "services";
+  appState[targetList].unshift(item);
+
+  try{
+    await fetch(`${FB_BASE}/norva_state/${targetList}.json`, {
+      method: "PUT",
+      body: JSON.stringify(appState[targetList])
+    });
+  }catch(e){}
+
+  msg.style.color = "var(--lime)";
+  msg.textContent = createMode === "order" ? "Заказ опубликован в раздел «Свежие заказы»!" : "Услуга опубликована в раздел «Услуги»!";
+  document.getElementById("pubTitle").value = "";
+  document.getElementById("pubDesc").value = "";
+  document.getElementById("pubPrice").value = "";
+  document.getElementById("pubPrice").value = "";
+  pendingImgData = "";
+  const fInp = document.getElementById("pubImgFile"); if(fInp) fInp.value = "";
+  const fPrv = document.getElementById("pubImgPreview"); if(fPrv) fPrv.style.display = "none";
+  renderFeeds();
+
+
+}
+
+let pageServices = 1, pageOrders = 1;
+const PER_PAGE = 6;
+
+let unlockedIds = JSON.parse(localStorage.getItem("norva_unlocked") || "[]");
+let activePayItem = null;
+
+function isUnlocked(item){
+  if(!item) return false;
+  if(currentUser && item.authorEmail === currentUser.email) return true;
+  return unlockedIds.includes(String(item.id));
+}
+
+function openPayModal(type, id){
+  const item = (appState[type] || []).find(x => String(x.id) === String(id));
+  if(!item) return;
+  activePayItem = { ...item, type };
+  document.getElementById("payItemTitle").textContent = item.title;
+  document.getElementById("payErr").textContent = "";
+  document.getElementById("payModal").classList.add("open");
+}
+
+function closePayModal(){
+  document.getElementById("payModal").classList.remove("open");
+  activePayItem = null;
+}
+
+async function startYookassaPay(){
+  const err = document.getElementById("payErr");
+  if(!document.getElementById("payAgree").checked){
+    err.textContent = "Подтвердите согласие с условиями оферты.";
+    return;
+  }
+  if(!activePayItem) return;
+  const btn = document.getElementById("payConfirmBtn");
+  btn.disabled = true;
+  btn.textContent = "Создаём платёж...";
+  try{
+    const res = await fetch("/api/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: 150,
+        description: "Доступ к контакту: " + activePayItem.title,
+        returnUrl: window.location.origin + window.location.pathname,
+        orderId: activePayItem.id
+      })
+    });
+    const data = await res.json();
+    if(data.confirmation && data.confirmation.confirmation_url){
+      localStorage.setItem("norva_pending_pay", JSON.stringify({ paymentId: data.id, orderId: String(activePayItem.id), title: activePayItem.title }));
+      window.location.href = data.confirmation.confirmation_url;
+    } else {
+      err.textContent = "Ошибка ЮKassa: " + (data.description || data.error || "проверьте ключи на сервере");
+    }
+  }catch(e){
+    err.textContent = "Оплата через ЮKassa работает после загрузки сайта на сервер.";
+  }
+  btn.disabled = false;
+  btn.textContent = "Оплатить 150 ₽ через ЮKassa ↗";
+}
+
+async function verifyPendingPayment(){
+  const raw = localStorage.getItem("norva_pending_pay");
+  if(!raw) return;
+  try{
+    const p = JSON.parse(raw);
+    const res = await fetch("/api/check-pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentId: p.paymentId })
+    });
+    const data = await res.json();
+    if(data.paid){
+      if(!unlockedIds.includes(String(p.orderId))){
+        unlockedIds.push(String(p.orderId));
+        localStorage.setItem("norva_unlocked", JSON.stringify(unlockedIds));
+      }
+      const hist = JSON.parse(localStorage.getItem("norva_pay_history") || "[]");
+      hist.unshift({ title: p.title, amount: 150, date: new Date().toLocaleString("ru-RU"), id: p.paymentId });
+      localStorage.setItem("norva_pay_history", JSON.stringify(hist));
+      localStorage.removeItem("norva_pending_pay");
+      alert("Оплата 150 ₽ прошла успешно! Контакт открыт.");
+    }
+  }catch(e){}
+}
+
+function renderFeeds(){
+  ["services","orders"].forEach(type => {
+    const cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders")?.value || "";
+    const catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders")?.value || "";
+    const list = (appState[type] || []).filter(x => (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+    const curPage = type === "services" ? pageServices : pageOrders;
+    const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    const slice = list.slice((curPage - 1) * PER_PAGE, curPage * PER_PAGE);
+
+    const grid = document.getElementById(type + "Grid");
+    if(grid){
+      grid.innerHTML = slice.length ? slice.map(item => `
+        <div class="item-card">
+          <div>
+            ${item.image ? `<img class="card-img" src="${item.image}" alt="">` : ""}
+            <div class="item-top"><span class="badge">${item.city || "Удалённо"}</span><span class="mono">${item.category || ""}</span></div>
+            <h3 class="item-title" style="margin-top:10px">${item.title}</h3>
+            <p class="item-desc" style="margin-top:8px">${item.desc}</p>
+          </div>
+          <div class="item-foot">
+            <span class="item-price">${item.price ? item.price + " ₽" : "Договорная"}</span>
+            ${isUnlocked(item)
+              ? `<div class="contact-box">${item.contact}</div>`
+              : `<button class="btn-main" style="width:auto;padding:9px 14px;font-size:12px" onclick="openPayModal('${type}','${item.id}')">Открыть контакт • 150 ₽</button>`
+            }
+          </div>
+        </div>
+      `).join("") : `<div class="box-card" style="grid-column:1/-1;color:var(--muted)">В этом городе или категории пока нет объявлений.</div>`;
+    }
+
+    const pager = document.getElementById(type + "Pager");
+    if(pager){
+      pager.innerHTML = totalPages > 1 ? Array.from({length:totalPages}, (_,i) => `<button class="page-btn ${i+1===curPage?'active':''}" onclick="setPage('${type}',${i+1})">${i+1}</button>`).join("") : "";
+    }
+  });
+}
+
+function setPage(type, p){
+  if(type === "services") pageServices = p; else pageOrders = p;
+  renderFeeds();
+}
+
+const origRenderShell = renderShell;
+renderShell = function(){
+  origRenderShell();
+  initCitySelects();
+  const cityOpts = `<option value="">Все города</option>` + CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  const f1 = document.getElementById("filterCityServices"); if(f1) f1.innerHTML = cityOpts;
+  const f2 = document.getElementById("filterCityOrders"); if(f2) f2.innerHTML = cityOpts;
+  renderFeeds();
+};
+
+verifyPendingPayment().then(() => loadState().then(() => checkSession()));
+let isAdminMode = sessionStorage.getItem("norva_admin") === "1";
+let bannedEmails = [];
+
+function checkAdminHash(){
+  if(window.location.hash === "#admin" && !isAdminMode){
+    document.getElementById("adminModal").classList.add("open");
+  }
+}
+window.addEventListener("hashchange", checkAdminHash);
+
+async function submitAdminLogin(){
+  const pass = document.getElementById("adminPassInp").value;
+  const err = document.getElementById("adminErr");
+  err.textContent = "";
+  try{
+    const res = await fetch("/api/admin-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pass })
+    });
+    const data = await res.json();
+    if(data.ok){
+      isAdminMode = true;
+      sessionStorage.setItem("norva_admin", "1");
+      document.getElementById("adminModal").classList.remove("open");
+      if(!currentUser){
+        currentUser = { email: "admin@norva-market.ru", name: "Администратор" };
+        localStorage.setItem("norva_user", JSON.stringify(currentUser));
+        checkSession();
+      } else {
+        renderFeeds();
+      }
+      alert("Режим администратора включён!");
+    } else {
+      err.textContent = "Неверный пароль администратора.";
+    }
+  }catch(e){
+    err.textContent = "Проверка пароля работает на сервере (Vercel/хостинге).";
+  }
+}
+
+async function adminDeleteItem(type, id){
+  if(!isAdminMode || !confirm("Удалить это объявление навсегда?")) return;
+  appState[type] = (appState[type] || []).filter(x => String(x.id) !== String(id));
+  await fetch(`${FB_BASE}/norva_state/${type}.json`, {
+    method: "PUT",
+    body: JSON.stringify(appState[type])
+  });
+  renderFeeds();
+}
+
+async function adminBanAuthor(email){
+  if(!isAdminMode || !email || !confirm("Заблокировать пользователя " + email + "?")) return;
+  if(!bannedEmails.includes(email)) bannedEmails.push(email);
+  await fetch(`${FB_BASE}/norva_state/banned.json`, {
+    method: "PUT",
+    body: JSON.stringify(bannedEmails)
+  });
+  alert("Пользователь " + email + " заблокирован.");
+}
+
+const prevRenderFeeds = renderFeeds;
+renderFeeds = function(){
+  prevRenderFeeds();
+  if(!isAdminMode) return;
+  ["services","orders"].forEach(type => {
+    const grid = document.getElementById(type + "Grid");
+    if(!grid) return;
+    const list = appState[type] || [];
+    grid.querySelectorAll(".item-card").forEach((card, idx) => {
+      const curPage = type === "services" ? pageServices : pageOrders;
+      const item = list[(curPage - 1) * PER_PAGE + idx];
+      if(!item || card.querySelector(".admin-bar")) return;
+      const bar = document.createElement("div");
+      bar.className = "admin-bar";
+      bar.style.cssText = "display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #4a2626";
+      bar.innerHTML = `<button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ff6b6b;border-color:#5a2828" onclick="adminDeleteItem('${type}','${item.id}')">🗑 Удалить</button><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ffb86c;border-color:#5a4228" onclick="adminBanAuthor('${item.authorEmail || ""}')">🚫 Бан автора</button>`;
+      card.appendChild(bar);
+    });
+  });
+};
+
+setTimeout(checkAdminHash, 400);
+
+const TEMP_DOMAINS = ["tempmail","10minutemail","guerrillamail","mailinator","yopmail","dropmail","dispostable","throwaway","trashmail","fakeinbox","getnada","mohmal"];
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+let bannedContacts = [];
+let deviceBlocked = localStorage.getItem("norva_dev_ban") === "1";
+
+function getDeviceId(){
+  let id = localStorage.getItem("norva_dev_id");
+  if(!id){ id = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("norva_dev_id", id); }
+  return id;
+}
+
+const origLoadState = loadState;
+loadState = async function(){
+  await origLoadState();
+  try{
+    const rb = await fetch(FB_BASE + "/norva_state/banned.json");
+    const jb = await rb.json();
+    if(Array.isArray(jb)) bannedEmails = jb;
+    const rc = await fetch(FB_BASE + "/norva_state/banned_contacts.json");
+    const jc = await rc.json();
+    if(Array.isArray(jc)) bannedContacts = jc;
+  }catch(e){}
+  const now = Date.now();
+  const freshOrders = (appState.orders || []).filter(o => !o.taken && (!o.id || (now - Number(o.id)) < SEVEN_DAYS_MS));
+  if(freshOrders.length !== (appState.orders || []).length){
+    appState.orders = freshOrders;
+    fetch(`${FB_BASE}/norva_state/orders.json`, { method:"PUT", body:JSON.stringify(appState.orders) }).catch(()=>{});
+  }
+};
+
+const origPublishItem = publishItem;
+publishItem = async function(){
+  const msg = document.getElementById("pubMsg");
+  const email = (currentUser?.email || "").toLowerCase();
+  const domain = email.split("@")[1] || "";
+  const contact = (document.getElementById("pubContact")?.value || "").trim().toLowerCase();
+  const title = (document.getElementById("pubTitle")?.value || "").trim().toLowerCase();
+
+  if(deviceBlocked || bannedEmails.includes(email) || bannedContacts.includes(contact) || bannedEmails.includes(getDeviceId())){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Доступ к публикации ограничен администратором.";
+    return;
+  }
+  if(TEMP_DOMAINS.some(d => domain.includes(d))){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Временные и одноразовые почты запрещены. Используйте постоянный Email.";
+    return;
+  }
+  const allAds = [...(appState.services || []), ...(appState.orders || [])];
+  const myCount = allAds.filter(x => (x.authorEmail || "").toLowerCase() === email).length;
+  if(myCount >= 2 && !isAdminMode){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Максимум 2 активных объявления на один аккаунт. Удалите старое в Личном кабинете.";
+    return;
+  }
+  if(allAds.some(x => (x.contact || "").trim().toLowerCase() === contact || (x.title || "").trim().toLowerCase() === title)){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Объявление с таким контактом или заголовком уже существует.";
+    return;
+  }
+  await origPublishItem();
+  renderProfileAndPayments();
+};
+
+async function rateAd(type, id, stars){
+  const item = (appState[type] || []).find(x => String(x.id) === String(id));
+  if(!item) return;
+  if(currentUser && (item.authorEmail||"").toLowerCase() === currentUser.email.toLowerCase()){
+    alert("Нельзя оценивать собственное объявление.");
+    return;
+  }
+  if(!isUnlocked(item)){
+    alert("Поставить оценку может только клиент, который открыл контакт специалиста.");
+    return;
+  }
+  const rateKey = "norva_rated_" + id;
+  if(localStorage.getItem(rateKey)){
+    alert("Вы уже оценили работу по этому объявлению.");
+    return;
+  }
+  const comment = prompt(`Вы выбрали ${stars} из 5 ★. Напишите короткий отзыв (до 180 символов):`) || "";
+  const isAnon = confirm("Нажмите ОК, чтобы опубликовать отзыв АНОНИМНО, или Отмена — чтобы указать ваше имя.");
+  if(!Array.isArray(item.reviews)) item.reviews = [];
+  item.reviews.unshift({
+    stars: Number(stars),
+    comment: comment.trim().slice(0, 180),
+    author: isAnon ? "Анонимный клиент" : (currentUser?.name || "Клиент"),
+    date: new Date().toLocaleDateString("ru-RU")
+  });
+  localStorage.setItem(rateKey, "1");
+  await fetch(`${FB_BASE}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(appState[type]) });
+  renderFeeds();
+}
+
+
+
+async function takeOrderInWork(id){
+  const item = (appState.orders || []).find(x => String(x.id) === String(id));
+  if(!item) return;
+  if(currentUser && (item.authorEmail||"").toLowerCase() === currentUser.email.toLowerCase()){
+    alert("Вы автор этого заказа — чтобы снять его, нажмите «Снять с публикации» в Личном кабинете.");
+    return;
+  }
+  if(!isUnlocked(item)){
+    alert("Забрать заказ в работу можно только после оплаты 150 ₽ за доступ к контакту.");
+    return;
+  }
+  if(!confirm("Забрать этот заказ в работу? Он исчезнет с общей витрины и сохранится в вашем Личном кабинете.")) return;
+  const myWork = JSON.parse(localStorage.getItem("norva_my_work") || "[]");
+  if(!myWork.some(w => String(w.id) === String(item.id))){
+    myWork.unshift({ ...item, takenAt: new Date().toLocaleDateString("ru-RU") });
+    localStorage.setItem("norva_my_work", JSON.stringify(myWork));
+  }
+  appState.orders = (appState.orders || []).filter(x => String(x.id) !== String(id));
+  await fetch(`${FB_BASE}/norva_state/orders.json`, { method:"PUT", body:JSON.stringify(appState.orders) });
+  renderFeeds();
+  renderProfileAndPayments();
+  alert("Заказ перенесён в ваш Личный кабинет в раздел «Заказы, которые я взял в работу»!");
+}
+
+function removeDoneWork(id){
+  if(!confirm("Удалить выполненный заказ из вашего списка?")) return;
+  const myWork = JSON.parse(localStorage.getItem("norva_my_work") || "[]").filter(w => String(w.id) !== String(id));
+  localStorage.setItem("norva_my_work", JSON.stringify(myWork));
+  renderProfileAndPayments();
+}
+
+async function deleteMyAd(type, id){
+  if(!confirm("Снять ваше объявление с публикации?")) return;
+  appState[type] = (appState[type] || []).filter(x => String(x.id) !== String(id));
+  await fetch(`${FB_BASE}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(appState[type]) });
+  renderFeeds();
+  renderProfileAndPayments();
+}
+
+function renderProfileAndPayments(){
+  const pBox = document.getElementById("paymentsList");
+  if(pBox){
+    const hist = JSON.parse(localStorage.getItem("norva_pay_history") || "[]");
+    pBox.innerHTML = hist.length ? hist.map(h => `
+      <div class="box-card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div><div style="font-weight:700">${h.title}</div><div class="mono">${h.date} • ID: ${h.id}</div></div>
+        <div style="font-weight:800;color:var(--lime)">${h.amount} ₽</div>
+      </div>
+    `).join("") : `<div class="box-card" style="color:var(--muted)">У вас пока нет оплаченных доступов к контактам.</div>`;
+  }
+  const myGrid = document.getElementById("myAdsGrid");
+  if(myGrid && currentUser){
+    const email = currentUser.email.toLowerCase();
+       const uname = (currentUser.name || "").toLowerCase();
+    const mine = [
+      ...(appState.services || []).filter(x => (x.authorEmail || "").toLowerCase() === email || (uname && (x.author || "").toLowerCase() === uname)).map(x => ({...x, _t:"services"})),
+      ...(appState.orders || []).filter(x => (x.authorEmail || "").toLowerCase() === email || (uname && (x.author || "").toLowerCase() === uname)).map(x => ({...x, _t:"orders"}))
+    ];
+
+    myGrid.innerHTML = mine.length ? mine.map(m => `
+      <div class="item-card">
+        <div><span class="badge">${m._t === "services" ? "Услуга" : "Заказ"} • ${m.city}</span><h3 class="item-title" style="margin-top:8px">${m.title}</h3></div>
+        <button class="btn-ghost" style="color:#ff6b6b;border-color:#5a2828" onclick="deleteMyAd('${m._t}','${m.id}')">🗑 Снять с публикации</button>
+      </div>
+    `).join("") : `<div class="box-card" style="grid-column:1/-1;color:var(--muted)">У вас пока нет активных объявлений.</div>`;
+  }
+  const workGrid = document.getElementById("myWorkGrid");
+  if(workGrid){
+    const myWork = JSON.parse(localStorage.getItem("norva_my_work") || "[]");
+    workGrid.innerHTML = myWork.length ? myWork.map(w => `
+      <div class="item-card">
+        <div>
+          ${w.image ? `<img class="card-img" src="${w.image}" alt="">` : ""}
+          <span class="badge">В работе с ${w.takenAt || ""} • ${w.city || ""}</span>
+          <h3 class="item-title" style="margin-top:8px">${w.title}</h3>
+          <p class="item-desc" style="margin-top:6px">${w.desc || ""}</p>
+        </div>
+        <div class="item-foot">
+          <div class="contact-box">${w.contact}</div>
+          <button class="btn-ghost" style="margin-top:8px" onclick="removeDoneWork('${w.id}')">✅ Выполнено (Убрать из списка)</button>
+        </div>
+      </div>
+    `).join("") : `<div class="box-card" style="grid-column:1/-1;color:var(--muted)">У вас пока нет заказов, взятых в работу.</div>`;
+  }
+}
+
+const fullRenderFeeds = renderFeeds;
+renderFeeds = function(){
+  ["services","orders"].forEach(t => { if(Array.isArray(appState[t])) appState[t] = appState[t].filter(x => !x.hidden || isAdminMode); });
+  fullRenderFeeds();
+  ["services","orders"].forEach(type => {
+    const grid = document.getElementById(type + "Grid");
+    if(!grid) return;
+    const list = appState[type] || [];
+    grid.querySelectorAll(".item-card").forEach((card, idx) => {
+      const curPage = type === "services" ? pageServices : pageOrders;
+      const item = list[(curPage - 1) * PER_PAGE + idx];
+      if(!item) return;
+      const isAuthor = currentUser && (item.authorEmail||"").toLowerCase() === currentUser.email.toLowerCase();
+      if(type === "orders" && isUnlocked(item) && !isAuthor && !card.querySelector(".work-btn")){
+        const wb = document.createElement("button");
+        wb.className = "btn-main work-btn";
+        wb.style.cssText = "margin-top:10px;padding:8px 12px;font-size:12px";
+        wb.textContent = "✅ Взять в работу";
+        wb.onclick = () => takeOrderInWork(item.id);
+        card.appendChild(wb);
+      }
+      if(!card.querySelector(".rate-box")){
+        const revs = Array.isArray(item.reviews) ? item.reviews : [];
+        const avgNum = revs.length ? revs.reduce((s,r) => s + Number(r.stars||5), 0) / revs.length : 0;
+        const avgTxt = revs.length ? `${avgNum.toFixed(1)} (${revs.length})` : "Новый";
+        const unlocked = isUnlocked(item) && !isAuthor;
+        const starsHtml = [1,2,3,4,5].map(n => {
+          const filled = revs.length ? n <= Math.round(avgNum) : false;
+          return `<span style="cursor:${unlocked?'pointer':'default'};font-size:17px;color:${filled?'#c7f36b':'#475242'}" ${unlocked ? `onclick="rateAd('${type}','${item.id}',${n})" title="Поставить ${n} ★"` : ""}>★</span>`;
+        }).join("");
+        const allRevsHtml = revs.length ? `<div id="revs_${item.id}" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);max-height:140px;overflow-y:auto">` + revs.map(r => `<div style="margin-bottom:6px;font-size:11px"><span style="color:var(--lime)">★ ${r.stars}</span> <b>${r.author || "Клиент"}</b> <span style="color:var(--muted)">(${r.date || ""})</span>: ${r.comment || "Без комментария"}</div>`).join("") + `</div>` : "";
+        const lastRev = revs[0] && revs[0].comment ? `<div style="font-size:11px;color:#b4bbb0;margin-top:4px"><b>${revs[0].author || "Клиент"}:</b> «${revs[0].comment}»</div>` : "";
+        const rbox = document.createElement("div");
+        rbox.className = "rate-box";
+        rbox.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px";
+        rbox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div>${starsHtml}</div><span class="mono" style="${revs.length?'cursor:pointer;text-decoration:underline':''}" ${revs.length?`onclick="const el=document.getElementById('revs_${item.id}');el.style.display=el.style.display==='none'?'block':'none'"`:""}>${avgTxt}</span></div>${lastRev}${allRevsHtml}`;
+        card.appendChild(rbox);
+      }
+    });
+  });
+  renderProfileAndPayments();
+};
+/*function renderFeeds(){
+  ["services","orders"].forEach(type => {
+    const cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders")?.value || "";
+    const catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders")?.value || "";
+    const list = (appState[type] || []).filter(x => (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+    const curPage = type === "services" ? pageServices : pageOrders;
+    const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    const slice = list.slice((curPage - 1) * PER_PAGE, curPage * PER_PAGE);
+
+    const grid = document.getElementById(type + "Grid");
+    if(grid){
+      grid.innerHTML = slice.length ? slice.map(item => `
+        <div class="item-card">
+          <div>
+            <div class="item-top"><span class="badge">${item.city || "Удалённо"}</span><span class="mono">${item.category || ""}</span></div>
+            <h3 class="item-title" style="margin-top:10px">${item.title}</h3>
+            <p class="item-desc" style="margin-top:8px">${item.desc}</p>
+          </div>
+          <div class="item-foot">
+            <span class="item-price">${item.price ? item.price + " ₽" : "Договорная"}</span>
+            <button class="btn-main" style="width:auto;padding:9px 14px;font-size:12px" onclick="alert('Контакт: ${item.contact}')">Связаться ↗</button>
+          </div>
+        </div>
+      `).join("") : `<div class="box-card" style="grid-column:1/-1;color:var(--muted)">В этом городе или категории пока нет объявлений.</div>`;
+    }
+
+    const pager = document.getElementById(type + "Pager");
+    if(pager){
+      pager.innerHTML = totalPages > 1 ? Array.from({length:totalPages}, (_,i) => `<button class="page-btn ${i+1===curPage?'active':''}" onclick="setPage('${type}',${i+1})">${i+1}</button>`).join("") : "";
+    }
+  });
+}
+
+function setPage(type, p){
+  if(type === "services") pageServices = p; else pageOrders = p;
+  renderFeeds();
+}
+
+const origRenderShell = renderShell;
+renderShell = function(){
+  origRenderShell();
+  initCitySelects();
+  const cityOpts = `<option value="">Все города</option>` + CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  const f1 = document.getElementById("filterCityServices"); if(f1) f1.innerHTML = cityOpts;
+  const f2 = document.getElementById("filterCityOrders"); if(f2) f2.innerHTML = cityOpts;
+  renderFeeds();
+};
+
+loadState().then(() => checkSession());
+
+
+function backToEmail(){
+  document.getElementById("stepCode").style.display = "none";
+  document.getElementById("stepEmail").style.display = "block";
+  document.getElementById("codeErr").textContent = "";
+}
+
+function logout(){
+  localStorage.removeItem("norva_user");
+  currentUser = null;
+  const CITIES = ["Удалённо","Иркутск","Москва","Санкт-Петербург","Новосибирск","Екатеринбург","Казань","Красноярск","Нижний Новгород","Челябинск","Самара","Уфа","Ростов-на-Дону","Омск","Краснодар","Воронеж","Пермь","Волгоград","Тюмень","Барнаул","Томск","Кемерово","Хабаровск","Владивосток","Улан-Удэ","Чита"];
+const FB_BASE = "https://firebaseio.com";
+let appState = {services:[], orders:[], payments:[]};
+let createMode = "order";
+
+async function loadState(){
+  try{
+    const r = await fetch(FB_BASE + "/norva_state.json");
+    const j = await r.json();
+    if(j){
+      appState.services = Array.isArray(j.services) ? j.services : Object.values(j.services || {});
+      appState.orders = Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {});
+    }
+  }catch(e){}
+}
+
+function setCreateMode(m){
+  createMode = m;
+  document.getElementById("modeOrderBtn").classList.toggle("active", m === "order");
+  document.getElementById("modeServiceBtn").classList.toggle("active", m === "service");
+  document.getElementById("pubTitle").placeholder = m === "order" ? "Например: Нужен мастер по ремонту" : "Например: Настрою рекламу в Яндекс";
+}
+
+function initCitySelects(){
+  const sel = document.getElementById("pubCity");
+  if(sel) sel.innerHTML = CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+}
+
+async function publishItem(){
+  const title = document.getElementById("pubTitle").value.trim();
+  const city = document.getElementById("pubCity").value;
+  const category = document.getElementById("pubCat").value;
+  const price = Number(document.getElementById("pubPrice").value) || 0;
+  const desc = document.getElementById("pubDesc").value.trim();
+  const contact = document.getElementById("pubContact").value.trim();
+  const msg = document.getElementById("pubMsg");
+
+  if(!title || !desc || !contact){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Заполните заголовок, описание и контакт для связи.";
+    return;
+  }
+
+  const item = {
+    id: Date.now(),
+    title, city, category, price, desc, contact,
+    authorEmail: currentUser.email,
+    seller: currentUser.name,
+    date: new Date().toLocaleDateString("ru-RU")
+  };
+
+  const targetList = createMode === "order" ? "orders" : "services";
+  appState[targetList].unshift(item);
+
+  try{
+    await fetch(`${FB_BASE}/norva_state/${targetList}.json`, {
+      method: "PUT",
+      body: JSON.stringify(appState[targetList])
+    });
+  }catch(e){}
+
+  msg.style.color = "var(--lime)";
+  msg.textContent = createMode === "order" ? "Заказ опубликован в раздел «Свежие заказы»!" : "Услуга опубликована в раздел «Услуги»!";
+  document.getElementById("pubTitle").value = "";
+  document.getElementById("pubDesc").value = "";
+  
+}
+
+const origRenderShell = renderShell;
+renderShell = function(){
+  origRenderShell();
+  initCitySelects();
+};
+
+loadState().then(() => checkSession());
+
+}
+
+*/</script>
+</body>
+</html>
