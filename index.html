@@ -268,9 +268,9 @@ function verifyLoginCode(){
   const err = document.getElementById("codeErr");
  const cfToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
 //if(location.protocol !== "file:" && !cfToken){
-  err.textContent = "Подтвердите, что вы не робот (капча).";
+  //err.textContent = "Подтвердите, что вы не робот (капча).";
   //return;
-}
+//}
 if(val !== generatedCode){
 
     err.textContent = "Неверный код из письма. Проверьте почту.";
