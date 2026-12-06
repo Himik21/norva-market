@@ -283,14 +283,17 @@ checkSession();
 function renderShell(){
   document.getElementById("appShell").innerHTML = `
     <aside class="sidebar">
-      <div>
-        <div class="brand">NØRVA<i>.</i></div>
+      <div>-
+        
+<div class="brand" style="display:flex;align-items:center;gap:12px"><span>NORVA<i>.</i></span><svg width="32" height="32" viewBox="0 0 64 64" style="flex-shrink:0;overflow:visible"><defs><radialGradient id="nSphere" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#eaff96"/><stop offset="35%" stop-color="#8ec628"/><stop offset="75%" stop-color="#365908"/><stop offset="100%" stop-color="#0d1702"/></radialGradient></defs><circle cx="32" cy="32" r="20" fill="url(#nSphere)"/><ellipse cx="32" cy="32" rx="30" ry="9" fill="none" stroke="#b8ff3b" stroke-width="1" opacity="0.6" transform="rotate(-32 32 32)"/><ellipse cx="32" cy="32" rx="30" ry="8" fill="none" stroke="#b8ff3b" stroke-width="0.9" opacity="0.45" transform="rotate(38 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="6" fill="none" stroke="#b8ff3b" stroke-width="0.7" opacity="0.3" transform="rotate(-12 32 32)"/></svg></div>
         <div class="nav-list">
           <button class="nav-item active" data-tab="services" onclick="switchTab('services')">🛠 Услуги (исполнители)</button>
           <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">📋 Свежие заказы</button>
           <button class="nav-item" data-tab="create" onclick="switchTab('create')">➕ Разместить объявление</button>
           <button class="nav-item" data-tab="payments" onclick="switchTab('payments')">💳 История платежей</button>
           <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">👤 Личный кабинет</button>
+<button class="nav-item" data-tab="rules" onclick="switchTab('rules')"><span style="color:#facc15">⚠️</span> Правила сервиса</button>
+
         </div>
       </div>
       <div style="border-top:1px solid var(--line);padding-top:16px">
@@ -373,26 +376,53 @@ function renderShell(){
 
       </div>
 
+<div class="tab-panel" id="tab-rules">
+  <h2 class="sec-title">⚠️ Правила сервиса NORVA</h2>
+  <div class="box-card" style="line-height:1.7;color:var(--text)">
+    <h3 style="color:var(--lime);margin-bottom:8px">1. Общие положения</h3>
+    <p style="margin-bottom:14px">Платформа NORVA предоставляет информационную площадку для размещения объявлений об услугах и заказах. Администрация не является стороной сделок между заказчиками и исполнителями.</p>
+    <h3 style="color:var(--lime);margin-bottom:8px">2. Требования к объявлениям</h3>
+    <p style="margin-bottom:14px">Запрещено размещать недостоверную информацию, спам, дублирующие объявления с целью накрутки, а также предложения, нарушающие законодательство РФ.</p>
+    <h3 style="color:var(--lime);margin-bottom:8px">3. Оплата доступа и расчёты</h3>
+    <p style="margin-bottom:14px">Оплата на сервисе производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за выполнение работ или оказание услуг стороны производят напрямую между собой без комиссии платформы.</p>
+    <h3 style="color:var(--lime);margin-bottom:8px">4. Ответственность и модерация</h3>
+    <p>Пользователь несёт полную ответственность за достоверность указанных контактов и содержание объявления. Администрация вправе удалить объявление при поступлении обоснованных жалоб или нарушении правил.</p>
+  </div>
+</div>
     </main>
   `;
 }
 
 function switchTab(tabName){
-  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+    if(tabName === "profile" && typeof renderProfileAndPayments === "function") renderProfileAndPayments();
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".tab-panel").forEach(p => {
+        const isTarget = p.id === "tab-" + tabName;
+        p.classList.toggle("active", isTarget);
+        p.style.display = isTarget ? "block" : "none";
+        if(isTarget && window.innerWidth < 900) p.scrollIntoView({behavior: "smooth", block: "start"});
+    });
 }
 
 function renderShell(){
   document.getElementById("appShell").innerHTML = `
     <aside class="sidebar">
       <div>
-        <div class="brand">NØRVA<i>.</i></div>
-        <div class="nav-list">
+        <div class="brand" style="display:flex;align-items:center;justify-content:center;gap:12px">
+<span>NORVA<i>.</i></span><svg width="32" height="32" viewBox="0 0 64 64" style="flex-shrink:0;overflow:visible"><defs><radialGradient id="nSphere" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#eaff96"/><stop offset="35%" stop-color="#8ec628"/><stop offset="75%" stop-color="#365908"/><stop offset="100%" stop-color="#0d1702"/></radialGradient></defs><circle cx="32" cy="32" r="20" fill="url(#nSphere)"/><ellipse cx="32" cy="32" rx="30" ry="9" fill="none" stroke="#b8ff3b" stroke-width="1" opacity="0.6" transform="rotate(-32 32 32)"/><ellipse cx="32" cy="32" rx="30" ry="8" fill="none" stroke="#b8ff3b" stroke-width="0.9" opacity="0.45" transform="rotate(38 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="6" fill="none" stroke="#b8ff3b" stroke-width="0.7" opacity="0.3" transform="rotate(-12 32 32)"/></svg></div>
+
+<div class="nav-list">
+
+
+
+       
           <button class="nav-item active" data-tab="services" onclick="switchTab('services')">🛠 Услуги (исполнители)</button>
           <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">📋 Свежие заказы</button>
           <button class="nav-item" data-tab="create" onclick="switchTab('create')">➕ Разместить объявление</button>
           <button class="nav-item" data-tab="payments" onclick="switchTab('payments')">💳 История платежей</button>
           <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">👤 Личный кабинет</button>
+<button class="nav-item" data-tab="rules" onclick="switchTab('rules')"><span style="color:#facc15">⚠️</span> Правила сервиса</button>
+
         </div>
       </div>
       <div style="border-top:1px solid var(--line);padding-top:16px">
@@ -452,16 +482,38 @@ function renderShell(){
 
       <div class="tab-panel" id="tab-profile">
         <div class="page-head"><h2>Личный кабинет</h2></div>
-        <div class="box-card">Ваша почта: <b>${currentUser.email}</b>. Здесь будут ваши размещённые заказы и услуги с кнопкой «Удалить».</div>
+               <div class="box-card" style="margin-bottom:16px">Ваша почта: <b>${currentUser.email}</b></div>
+        <div class="cards-grid" id="myAdsGrid"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-rules">
+      <div class="page-head"><h2>⚠️ Правила сервиса NORVA</h2></div>
+      <div class="box-card" style="line-height:1.7;color:var(--text)">
+        <h3 style="color:var(--lime);margin-bottom:8px">1. Общие положения</h3>
+        <p style="margin-bottom:14px">Платформа NORVA предоставляет информационную площадку для размещения объявлений об услугах и заказах. Администрация не является стороной сделок между заказчиками и исполнителями.</p>
+        <h3 style="color:var(--lime);margin-bottom:8px">2. Требования к объявлениям</h3>
+        <p style="margin-bottom:14px">Запрещено размещать недостоверную информацию, спам, дублирующие объявления с целью накрутки, а также предложения, нарушающие законодательство РФ.</p>
+        <h3 style="color:var(--lime);margin-bottom:8px">3. Оплата доступа и расчёты</h3>
+        <p style="margin-bottom:14px">Оплата на сервисе производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за выполнение работ или оказание услуг стороны производят напрямую между собой без комиссии платформы.</p>
+        <h3 style="color:var(--lime);margin-bottom:8px">4. Ответственность и модерация</h3>
+        <p>Пользователь несёт полную ответственность за достоверность указанных контактов и содержание объявления. Администрация вправе удалить объявление при поступлении обоснованных жалоб или нарушении правил.</p>
       </div>
+    </div>
     </main>
   `;
 }
 
 function switchTab(tabName){
+  if(tabName === "profile" && typeof renderProfileAndPayments === "function") renderProfileAndPayments();
   document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+  document.querySelectorAll(".tab-panel").forEach(p => {
+    const isTarget = p.id === "tab-" + tabName;
+    p.classList.toggle("active", isTarget);
+    p.style.display = isTarget ? "block" : "none";
+    if(isTarget && window.innerWidth < 900) p.scrollIntoView({behavior: "smooth", block: "start"});
+  });
 }
+
 
 const CITIES = ["Удалённо","Иркутск","Москва","Санкт-Петербург","Новосибирск","Екатеринбург","Казань","Красноярск","Нижний Новгород","Челябинск","Самара","Уфа","Ростов-на-Дону","Омск","Краснодар","Воронеж","Пермь","Волгоград","Тюмень","Барнаул","Томск","Кемерово","Хабаровск","Владивосток","Улан-Удэ","Чита"];
 const FB_BASE = "https://norva-f1198-default-rtdb.firebaseio.com";
@@ -558,6 +610,8 @@ async function publishItem(){
   const fInp = document.getElementById("pubImgFile"); if(fInp) fInp.value = "";
   const fPrv = document.getElementById("pubImgPreview"); if(fPrv) fPrv.style.display = "none";
   renderFeeds();
+if(typeof renderProfileAndPayments === "function") renderProfileAndPayments();
+
 
 
 }
@@ -919,6 +973,28 @@ async function deleteMyAd(type, id){
   renderFeeds();
   renderProfileAndPayments();
 }
+async function editMyAd(type, id){
+  const list = appState[type] || [];
+  const item = list.find(x => String(x.id) === String(id));
+  if(!item) return;
+  const newTitle = prompt("Новый заголовок объявления:", item.title || "");
+  if(newTitle === null) return;
+  const newPrice = prompt("Новая цена / бюджет (₽):", item.price || 0);
+  if(newPrice === null) return;
+  const newDesc = prompt("Новое описание:", item.desc || "");
+  if(newDesc === null) return;
+  const newContact = prompt("Новые контакты для связи:", item.contact || "");
+  if(newContact === null) return;
+  if(newTitle.trim()) item.title = newTitle.trim();
+  item.price = Number(newPrice) || 0;
+  if(newDesc.trim()) item.desc = newDesc.trim();
+  if(newContact.trim()) item.contact = newContact.trim();
+  try{
+    await fetch(`${FB_BASE}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(appState[type]) });
+  }catch(e){}
+  renderFeeds();
+  renderProfileAndPayments();
+}
 
 function renderProfileAndPayments(){
   const pBox = document.getElementById("paymentsList");
@@ -935,15 +1011,20 @@ function renderProfileAndPayments(){
   if(myGrid && currentUser){
     const email = currentUser.email.toLowerCase();
        const uname = (currentUser.name || "").toLowerCase();
-    const mine = [
-      ...(appState.services || []).filter(x => (x.authorEmail || "").toLowerCase() === email || (uname && (x.author || "").toLowerCase() === uname)).map(x => ({...x, _t:"services"})),
-      ...(appState.orders || []).filter(x => (x.authorEmail || "").toLowerCase() === email || (uname && (x.author || "").toLowerCase() === uname)).map(x => ({...x, _t:"orders"}))
+        const mine = [
+      ...(appState.services || []).filter(x => (x.authorEmail || "").toLowerCase() === email || (uname && ((x.seller || x.author || "").toLowerCase() === uname))).map(x => ({...x, _t:"services"})),
+      ...(appState.orders || []).filter(x => (x.authorEmail || "").toLowerCase() === email || (uname && ((x.seller || x.author || "").toLowerCase() === uname))).map(x => ({...x, _t:"orders"}))
     ];
+
 
     myGrid.innerHTML = mine.length ? mine.map(m => `
       <div class="item-card">
         <div><span class="badge">${m._t === "services" ? "Услуга" : "Заказ"} • ${m.city}</span><h3 class="item-title" style="margin-top:8px">${m.title}</h3></div>
-        <button class="btn-ghost" style="color:#ff6b6b;border-color:#5a2828" onclick="deleteMyAd('${m._t}','${m.id}')">🗑 Снять с публикации</button>
+        <div style="display:flex;gap:8px;margin-top:10px">
+  <button class="btn-ghost" style="flex:1;color:#b8ff3b;border-color:#3a5214" onclick="editMyAd('${m._t}','${m.id}')">✏️ Редактировать</button>
+  <button class="btn-ghost" style="flex:1;color:#ff6b6b;border-color:#5a2828" onclick="deleteMyAd('${m._t}','${m.id}')">🗑️ Удалить</button>
+</div>
+
       </div>
     `).join("") : `<div class="box-card" style="grid-column:1/-1;color:var(--muted)">У вас пока нет активных объявлений.</div>`;
   }
@@ -1147,7 +1228,265 @@ loadState().then(() => checkSession());
 
 }
 
-*/function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
+*/
+function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
+
+(function(){
+  const RULES_HTML = `
+    <div style="max-width:860px;margin:0 auto">
+      <div class="page-head"><h2>⚠️ Правила сервиса NORVA</h2></div>
+      <div class="box-card" style="line-height:1.7;color:var(--text)">
+        <h3 style="color:var(--lime);margin-bottom:8px">1. Общие положения</h3>
+        <p style="margin-bottom:14px">Платформа NORVA (norva-market.ru) предоставляет информационную площадку для размещения объявлений об услугах и заказах. Исполнитель (Самозанятый Иванов Вячеслав Геннадьевич, ИНН 381205643162) не является стороной сделок между пользователями.</p>
+        <h3 style="color:var(--lime);margin-bottom:8px">2. Требования к объявлениям</h3>
+        <p style="margin-bottom:14px">Запрещено размещать недостоверную информацию, спам, дублирующие объявления с целью накрутки, а также предложения, нарушающие законодательство РФ.</p>
+        <h3 style="color:var(--lime);margin-bottom:8px">3. Оплата доступа и расчёты</h3>
+        <p style="margin-bottom:14px">Оплата на сервисе (150 ₽ через ЮKassa) производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за работы или услуги стороны производят напрямую между собой без комиссии платформы.</p>
+        <h3 style="color:var(--lime);margin-bottom:8px">4. Ответственность и модерация</h3>
+        <p>Пользователь несёт полную ответственность за достоверность указанных контактов и содержание объявления. Администрация вправе удалить объявление при поступлении жалоб или нарушении правил.</p>
+      </div>
+    </div>`;
+
+  function getActiveMain(){
+    const mains = Array.from(document.querySelectorAll("main.main, main, .main"));
+    return mains.find(m => m.offsetParent !== null) || mains[mains.length - 1] || document.body;
+  }
+
+  function renderCleanCabinet(){
+    const main = getActiveMain();
+    main.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); p.style.display = "none"; });
+    let box = document.getElementById("norva-clean-view");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "norva-clean-view";
+      main.appendChild(box);
+    }
+    box.style.display = "block";
+    const email = ((window.currentUser && currentUser.email) || (JSON.parse(localStorage.getItem("norva_user") || "{}").email) || (document.querySelector(".sidebar")?.textContent.match(/[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+/)?.[0]) || "").trim().toLowerCase();
+
+       const uObj = JSON.parse(localStorage.getItem("norva_user") || "{}");
+    const uname = ((window.currentUser && currentUser.name) || uObj.name || "").trim().toLowerCase();
+    const myLocalIds = JSON.parse(localStorage.getItem("norva_my_ad_ids") || "[]").map(String);
+        let allServices = (typeof appState !== "undefined" && appState.services) || [];
+    let allOrders = (typeof appState !== "undefined" && appState.orders) || [];
+    if(allServices.length === 0 && allOrders.length === 0 && typeof FB_BASE !== "undefined"){
+      fetch(`${FB_BASE}/norva_state.json`).then(r => r.json()).then(st => {
+        if(st && typeof appState !== "undefined"){
+          appState.services = st.services || [];
+          appState.orders = st.orders || [];
+          renderCleanCabinet();
+        }
+      }).catch(()=>{});
+    }
+
+    const isMyAd = (x) => {
+      if(!x) return false;
+      if(myLocalIds.includes(String(x.id))) return true;
+      const e = (x.authorEmail || x.email || "").toLowerCase();
+      if(email && e === email) return true;
+      const authorStr = (x.seller || x.author || "").toLowerCase();
+      if(uname && authorStr && authorStr.includes(uname)) return true;
+      const contactStr = (x.contact || "").replace(/\D/g, "");
+      if(contactStr.includes("9648001521")) return true;
+      return false;
+    };
+    const mine = [
+      ...allServices.filter(isMyAd).map(x => ({...x, _t:"services", _label:"Услуга"})),
+      ...allOrders.filter(isMyAd).map(x => ({...x, _t:"orders", _label:"Заказ"}))
+    ];
+
+        box.innerHTML = `
+      <div style="max-width:960px;margin:0 auto">
+        <div class="page-head"><h2>👤 Личный кабинет</h2></div>
+        <div class="box-card" style="margin-bottom:18px">Ваш аккаунт: <b>${email || "Авторизован"}</b> · Активных объявлений: <b>${mine.length}</b></div>
+        ${mine.length === 0 ? '<div class="box-card" style="color:#9aa3b2">У вас пока нет размещённых объявлений. Нажмите «+ Разместить объявление», чтобы добавить первое.</div>' : mine.map(m => {
+          const pic = m.photo || m.img || m.image || "";
+          return `
+          <div class="box-card" style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:240px">
+                ${pic ? `<img src="${pic}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #2b3245;flex-shrink:0">` : ""}
+                <div>
+                  <div style="font-size:12px;color:#b8ff3b;font-weight:700">${m._label} · ${m.city || "Россия"}</div>
+                  <div style="font-size:18px;font-weight:700;margin:4px 0">${m.title || "Без названия"}</div>
+                  <div style="color:#b0b8c5;font-size:14px;margin-bottom:6px">${m.desc || ""}</div>
+                  <div style="color:#9aa3b2;font-size:13px">Цена: <b>${m.price ? m.price + " ₽" : "Договорная"}</b> · Контакт: <b>${m.contact || "—"}</b></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn-ghost" style="color:#b8ff3b;border-color:#3a5214" data-edit-ad="1" data-edit-type="${m._t}" data-edit-id="${m.id}"
+>✏️ Редактировать</button>
+                <button class="btn-ghost" style="color:#ff6b6b;border-color:#5a2828" onclick="norvaDeleteAd('${m._t}','${m.id}')">🗑️ Удалить</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+  }
+
+   window.norvaEditAd = function(type, id){
+        const list = (typeof appState !== "undefined" && appState[type]) || (window._norvaCache && window._norvaCache[type]) || [];
+
+
+    const item = list.find(x => String(x.id) === String(id));
+    if(!item) return;
+    const old = document.getElementById("norva-edit-modal");
+    if(old) old.remove();
+    const modal = document.createElement("div");
+    modal.id = "norva-edit-modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+    modal.innerHTML = `
+      <div style="background:#131720;border:1px solid #2b3245;border-radius:16px;max-width:520px;width:100%;padding:22px;color:#fff">
+        <h3 style="margin:0 0 14px;color:#b8ff3b">✏️ Редактировать объявление</h3>
+        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Заголовок</label>
+        <input id="ne-title" value="${(item.title || "").replace(/"/g, "&quot;")}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px">
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <div style="flex:1">
+            <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Цена (₽)</label>
+            <input id="ne-price" type="number" value="${item.price || 0}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff">
+          </div>
+          <div style="flex:1">
+            <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Город</label>
+            <input id="ne-city" value="${(item.city || "").replace(/"/g, "&quot;")}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff">
+          </div>
+        </div>
+        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Описание</label>
+        <textarea id="ne-desc" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px">${item.desc || ""}</textarea>
+        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Контакты для связи</label>
+        <input id="ne-contact" value="${(item.contact || "").replace(/"/g, "&quot;")}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px">
+        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Обновить фото (необязательно)</label>
+        <input id="ne-photo" type="file" accept="image/*" style="width:100%;font-size:13px;color:#9aa3b2;margin-bottom:16px">
+        <div style="display:flex;gap:10px">
+          <button id="ne-save" style="flex:1;padding:11px;border-radius:10px;border:none;font-weight:700;background:#b8ff3b;color:#0b0e14;cursor:pointer">Сохранить изменения ✓</button>
+          <button id="ne-cancel" style="padding:11px 16px;border-radius:10px;border:1px solid #2b3245;background:transparent;color:#9aa3b2;cursor:pointer">Отмена</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById("ne-cancel").onclick = () => modal.remove();
+    document.getElementById("ne-save").onclick = async function(){
+      const btn = this;
+      btn.textContent = "Сохранение...";
+      btn.disabled = true;
+      item.title = document.getElementById("ne-title").value.trim() || item.title;
+      item.price = Number(document.getElementById("ne-price").value) || 0;
+      item.city = document.getElementById("ne-city").value.trim() || item.city;
+      item.desc = document.getElementById("ne-desc").value.trim();
+      item.contact = document.getElementById("ne-contact").value.trim();
+      const fileInput = document.getElementById("ne-photo");
+      if(fileInput.files && fileInput.files[0]){
+        const base64 = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(fileInput.files[0]);
+        });
+        item.photo = base64;
+        item.img = base64;
+      }
+      const fbUrl = (typeof FB_BASE !== "undefined" ? FB_BASE : "https://firebasedatabase.app");
+      try{ await fetch(`${fbUrl}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(list) }); }catch(e){}
+      modal.remove();
+      if(typeof renderFeeds === "function") renderFeeds();
+      renderCleanCabinet();
+    };
+  };
+
+  window.norvaDeleteAd = async function(type, id){
+    if(!confirm("Удалить это объявление с сайта?")) return;
+    const fbUrl = (typeof FB_BASE !== "undefined" ? FB_BASE : "https://firebasedatabase.app");
+    if(window.appState && Array.isArray(appState[type])){
+      appState[type] = appState[type].filter(x => String(x.id) !== String(id));
+      try{ await fetch(`${fbUrl}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(appState[type]) }); }catch(e){}
+    }
+    if(window._norvaCache && Array.isArray(window._norvaCache[type])){
+      window._norvaCache[type] = window._norvaCache[type].filter(x => String(x.id) !== String(id));
+    }
+    if(typeof renderFeeds === "function") renderFeeds();
+    renderCleanCabinet();
+  };
+
+
+  function showRulesFirstTime(){
+    if(localStorage.getItem("norva_rules_accepted") === "1") return;
+    if(document.getElementById("norva-rules-modal")) return;
+    const modal = document.createElement("div");
+    modal.id = "norva-rules-modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+    modal.innerHTML = `
+      <div style="background:#131720;border:1px solid #2b3245;border-radius:16px;max-width:620px;width:100%;padding:22px;color:#fff">
+        <h3 style="margin:0 0 10px;color:#b8ff3b">⚠️ Ознакомьтесь с правилами сервиса</h3>
+        <div id="norva-rules-scroll" style="max-height:260px;overflow-y:auto;padding:12px;background:#0d1017;border:1px solid #222838;border-radius:10px;font-size:14px;line-height:1.6;margin-bottom:14px">
+          <p><b>1. Общие положения:</b> Платформа NORVA является информационной площадкой. Администрация не является стороной сделок между пользователями.</p>
+          <p><b>2. Требования к объявлениям:</b> Запрещены недостоверные сведения, спам, дубли объявлений и услуги, нарушающие законодательство РФ.</p>
+          <p><b>3. Оплата и расчёты:</b> Оплачивается только доступ к контактам автора (150 ₽). Расчёты за услуги проводятся напрямую между сторонами без комиссии.</p>
+          <p><b>4. Ответственность:</b> Автор несёт полную ответственность за содержание объявления и актуальность контактов. При нарушении правил объявление удаляется без возврата средств.</p>
+          <p style="color:#9aa3b2;margin-top:10px">Прокрутите текст до конца, чтобы активировать кнопку подтверждения.</p>
+        </div>
+        <button id="norva-rules-ok" disabled style="width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;background:#2a3142;color:#7a8499;cursor:not-allowed">Прокрутите правила до конца ↓</button>
+      </div>`;
+    document.body.appendChild(modal);
+    const scr = document.getElementById("norva-rules-scroll");
+    const okBtn = document.getElementById("norva-rules-ok");
+    scr.addEventListener("scroll", function(){
+      if(scr.scrollTop + scr.clientHeight >= scr.scrollHeight - 10){
+        okBtn.disabled = false;
+        okBtn.style.background = "#b8ff3b";
+        okBtn.style.color = "#0b0e14";
+        okBtn.style.cursor = "pointer";
+        okBtn.textContent = "Ознакомлен и принимаю правила ✓";
+      }
+    });
+    okBtn.onclick = function(){
+      localStorage.setItem("norva_rules_accepted", "1");
+      modal.remove();
+    };
+  }
+
+  document.addEventListener("click", function(e){
+
+
+  const editBtn = e.target && e.target.closest && e.target.closest("[data-edit-ad]");
+  if(editBtn){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.norvaEditAd(editBtn.dataset.editType, editBtn.dataset.editId);
+    return;
+  }
+
+    const btn = e.target && e.target.closest && e.target.closest(".nav-item");
+    if(!btn) return;
+    const txt = btn.textContent || "";
+    const tab = btn.dataset.tab || "";
+    const oldBox = document.getElementById("norva-clean-view");
+
+    if(tab === "rules" || txt.includes("Правила сервиса")){
+      e.stopImmediatePropagation();
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
+      const main = getActiveMain();
+      main.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); p.style.display = "none"; });
+      let box = document.getElementById("norva-clean-view");
+      if(!box){ box = document.createElement("div"); box.id = "norva-clean-view"; main.appendChild(box); }
+      box.style.display = "block";
+      box.innerHTML = RULES_HTML;
+      if(window.innerWidth < 900) box.scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
+
+    if(tab === "profile" || txt.includes("Личный кабинет")){+
+      e.stopImmediatePropagation();
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
+      renderCleanCabinet();
+      const box = document.getElementById("norva-clean-view");
+      if(box && window.innerWidth < 900) box.scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
+
+    if(oldBox) oldBox.style.display = "none";
+    if(tab === "create" || txt.includes("Разместить объявление")){
+
+      setTimeout(showRulesFirstTime, 80);
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
