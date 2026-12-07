@@ -149,7 +149,8 @@ button{cursor:pointer}
         </div>
       </div>
 </div>
-
+</div>
+</div>
 <!-- ЭКРАН 2: РАБОЧИЙ КАБИНЕТ (ЗАПОЛНИМ НА ЭТАПЕ 2) -->
 <div class="app-shell" id="appShell"></div>
 <footer style="text-align:center;padding:18px 14px;font-size:12px;color:#8e9689;border-top:1px solid #262c22;margin-top:24px;line-height:1.6">
@@ -222,7 +223,8 @@ let pendingEmail = "";
 function checkSession(){
   if(currentUser && currentUser.email){
     document.getElementById("authScreen").style.display = "none";
-   document.getElementById("appShell").style.display = "grid";renderShell();
+      const appEl = document.getElementById("appShell"); document.body.insertBefore(appEl, document.querySelector("footer")); appEl.style.display = "grid"; renderShell();
+
 
   }else{
     document.getElementById("authScreen").style.display = "grid";
@@ -1605,6 +1607,10 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
       setTimeout(showRulesFirstTime, 80);
     }
   }, true);
+})();
+(function(){
+  const auth = document.getElementById("authScreen");
+  if(auth){ [...auth.children].forEach(el => { if(el.id === "appShell" || el.tagName === "FOOTER" || el.classList.contains("modal-bg") || el.id === "toast") document.body.appendChild(el); }); }
 })();
 </script>
 </body>
