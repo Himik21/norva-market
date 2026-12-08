@@ -34,10 +34,10 @@ button{cursor:pointer}
 
 /* ПРАВАЯ КОЛОНКА С ТВОИМ 3D-ШАРОМ */
 .auth-right{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#293c16 0,#121911 45%,#080a08 80%)}
-.sphere-wrap{position:relative;width:360px;height:360px;display:grid;place-items:center;margin-bottom:28px}
-.sphere{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#e0ffad 0,#9fd933 8%,#486c1d 34%,#18250e 65%,#080a08 79%);box-shadow:inset -28px -24px 60px #000b,0 0 90px #9eea2535}
-.ring{position:absolute;inset:23% -10%;border:2px solid #b9ff356d;border-radius:50%;transform:rotate(-30deg) scaleY(.42);box-shadow:0 0 20px #9aff3830}
-.ring.r2{inset:10% -17%;transform:rotate(40deg) scaleY(.4);border-color:#b9ff352f}
+.sphere-wrap{position:relative;width:460px;height:360px;display:grid;place-items:center;margin-bottom:28px;max-width:100%}
+.sphere{position:relative;z-index:2;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#e0ffad 0,#9fd933 8%,#486c1d 34%,#18250e 65%,#080a08 79%);box-shadow:inset -28px -24px 60px #000b,0 0 90px #9eea2535}
+}
+}
 .promo-card{text-align:center;max-width:420px;z-index:2}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid #334322;background:#131a0c;border-radius:99px;color:var(--lime);font-size:11px;margin-bottom:16px}
 .led{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
@@ -91,9 +91,15 @@ button{cursor:pointer}
 @media(max-width:850px){.app-shell{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:16px}.nav-list{grid-template-columns:repeat(2,1fr);margin-top:14px}.main-area{padding:20px}}
 
 
-@media(max-width:900px){.auth-screen{grid-template-columns:1fr}.auth-right{display:none}.auth-left{padding:28px 22px}}
+@media(max-width:900px){.auth-screen{grid-template-columns:1fr;overflow-x:hidden}.auth-right{display:flex !important;order:-1;padding:24px 16px 10px;min-height:auto}.auth-left{padding:20px 18px 32px}.sphere-wrap{width:320px;height:250px;margin-bottom:12px}.sphere-wrap svg{transform:scale(0.74);transform-origin:center}.sphere{width:162px;height:162px}#norvaPromoSlider h2{font-size:26px}#norvaPromoSlider p{font-size:14px !important}}
+ .cat-chips button { width: auto !important; flex: 0 0 auto; }
+
 </style>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+
+</head>
+
 <body>
 
 <!-- ЭКРАН 1: ВХОД ПО EMAIL И КОДУ -->
@@ -133,21 +139,108 @@ button{cursor:pointer}
 
   <!-- ПРАВАЯ РЕКЛАМНАЯ ЧАСТЬ С 3D-ШАРОМ -->
   <div class="auth-right">
-    <div class="sphere-wrap">
-      <div class="sphere"></div>
-      <div class="ring"></div>
-      <div class="ring r2"></div>
-    </div>
-         <div class="promo-card">
-        <div class="pill"><span class="led"></span> Биржа услуг нового поколения</div>
-        <h2>Найди лучшего <em>специалиста.</em></h2>
-        <p>Размещайте задачи по городам, находите проверенных мастеров или предлагайте свои услуги в едином рабочем кабинете.</p>
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);font-size:12.5px;line-height:1.5;color:#cbd5e1;text-align:left">
-          <div style="margin-bottom:4px"><b>• Предмет оплаты (150 ₽):</b> информационная услуга — предоставление доступа к контактным данным исполнителя или заказчика из каталога.</div>
-          <div style="margin-bottom:4px"><b>• Размещение анкет:</b> исполнители и заказчики регистрируются по e-mail и публикуют объявления бесплатно (после модерации).</div>
-          <div><b>• Взаиморасчёты:</b> площадка не принимает оплату за работы и не переводит средства исполнителям — стороны рассчитываются напрямую.</div>
+                                    <div class="sphere-wrap">
+          <svg viewBox="0 0 460 360" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1;pointer-events:none">
+            <defs>
+              <filter id="starSparkle" x="-200%" y="-200%" width="500%" height="500%">
+                <feGaussianBlur stdDeviation="4" result="b1"/>
+                <feGaussianBlur stdDeviation="1.5" result="b2"/>
+                <feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g transform="translate(230,180) rotate(-30)">
+              <ellipse rx="215" ry="42" fill="none" stroke="#b9ff3555" stroke-width="1.8"/>
+              <path id="orbBack1" d="M -215,0 A 215,42 0 1,1 215,0" fill="none"/>
+              <g filter="url(#starSparkle)">
+                <animate attributeName="opacity" values="0;0;0.75;0.75;0" keyTimes="0;0.5;0.53;0.97;1" dur="7s" repeatCount="indefinite"/>
+                <animateMotion dur="7s" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#orbBack1"/></animateMotion>
+                <path d="M0,-12 L2,-2 L12,0 L2,2 L0,12 L-2,2 L-12,0 L-2,-2 Z" fill="#ffffff"/>
+                <circle r="3.5" fill="#ffffff"/>
+              </g>
+            </g>
+            <g transform="translate(230,180) rotate(40)">
+              <ellipse rx="235" ry="48" fill="none" stroke="#b9ff3535" stroke-width="1.6"/>
+              <path id="orbBack2" d="M 235,0 A 235,48 0 1,0 -235,0" fill="none"/>
+              <g filter="url(#starSparkle)">
+                <animate attributeName="opacity" values="0.7;0.7;0;0" keyTimes="0;0.47;0.5;1" dur="9s" repeatCount="indefinite"/>
+                <animateMotion dur="9s" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#orbBack2"/></animateMotion>
+                <path d="M0,-11 L1.8,-1.8 L11,0 L1.8,1.8 L0,11 L-1.8,1.8 L-11,0 L-1.8,-1.8 Z" fill="#ffffff"/>
+                <circle r="3" fill="#ffffff"/>
+              </g>
+            </g>
+          </svg>
+          <div class="sphere"></div>
+          <svg viewBox="0 0 460 360" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none">
+            <g transform="translate(230,180) rotate(-30)">
+              <path id="orbFront1" d="M 215,0 A 215,42 0 1,1 -215,0" fill="none" stroke="#b9ff3595" stroke-width="2"/>
+              <g filter="url(#starSparkle)">
+                <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.47;0.5;1" dur="7s" repeatCount="indefinite"/>
+                <animateMotion dur="7s" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#orbFront1"/></animateMotion>
+                <path d="M0,-15 L2.5,-2.5 L15,0 L2.5,2.5 L0,15 L-2.5,2.5 L-15,0 L-2.5,-2.5 Z" fill="#ffffff"/>
+                <circle r="4.5" fill="#ffffff"/>
+              </g>
+            </g>
+            <g transform="translate(230,180) rotate(40)">
+              <path id="orbFront2" d="M -235,0 A 235,48 0 1,0 235,0" fill="none" stroke="#b9ff3555" stroke-width="1.8"/>
+              <g filter="url(#starSparkle)">
+                <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.53;0.97;1" dur="9s" repeatCount="indefinite"/>
+                <animateMotion dur="9s" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#orbFront2"/></animateMotion>
+                <path d="M0,-14 L2.2,-2.2 L14,0 L2.2,2.2 L0,14 L-2.2,2.2 L-14,0 L-2.2,-2.2 Z" fill="#ffffff"/>
+                <circle r="4" fill="#ffffff"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+
+
+
+
+        
+             <div class="promo-card" id="norvaPromoSlider" style="max-width:520px;width:100%">
+        <div class="n-slide" style="display:block">
+          <div class="pill"><span class="led"></span> Биржа услуг нового поколения</div>
+          <h2>Найди лучшего <em>специалиста.</em></h2>
+          <p style="font-size:16px;line-height:1.6;color:#cbd5e1">Размещайте задачи по городам, находите проверенных мастеров или предлагайте свои услуги в едином рабочем кабинете.</p>
+        </div>
+
+        <div class="n-slide" style="display:none">
+          <div class="pill"><span class="led"></span> Философия бренда NØRVA</div>
+          <h2>Новый стандарт <em>прямых сделок.</em></h2>
+          <p style="font-size:16px;line-height:1.6;color:#cbd5e1">От лат. <i>nova</i> («новая») и сканд. <i>norr</i> («север») — платформа с честными правилами, прозрачной ценой и без лишних посредников.</p>
+        </div>
+
+        <div class="n-slide" style="display:none">
+          <div class="pill"><span class="led"></span> Без переплат агрегаторам</div>
+          <h2>Ноль процентов <em>комиссии.</em></h2>
+          <p style="font-size:16px;line-height:1.6;color:#cbd5e1">Площадка не удерживает процент с заказов и не переводит деньги за работы — заказчик и мастер рассчитываются напрямую.</p>
+        </div>
+
+        <div class="n-slide" style="display:none">
+          <div class="pill"><span class="led"></span> 9 направлений по всей России</div>
+          <h2>От IT и дизайна <em>до авто и быта.</em></h2>
+          <p style="font-size:16px;line-height:1.6;color:#cbd5e1">Разработка, реклама, тексты, видео, ремонт и бытовые услуги — выбирайте нужную рубрику в один клик.</p>
+        </div>
+
+        <div class="n-slide" style="display:none">
+          <div class="pill"><span class="led"></span> Прозрачные условия сервиса</div>
+          <h2>Единый доступ <em>всего 150 ₽.</em></h2>
+          <p style="font-size:15px;line-height:1.6;color:#cbd5e1">Регистрация и публикация анкет бесплатны после модерации. Оплата 150 ₽ взимается только за открытие прямых контактов из каталога.</p>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:24px">
+          <button type="button" onclick="stepNorvaSlide(-1)" style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:18px;line-height:1">‹</button>
+          <div id="norvaDots" style="display:flex;align-items:center;gap:8px">
+            <span onclick="showNorvaSlide(0)" style="width:24px;height:7px;border-radius:99px;background:#a3e635;cursor:pointer;transition:.25s"></span>
+            <span onclick="showNorvaSlide(1)" style="width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);cursor:pointer;transition:.25s"></span>
+            <span onclick="showNorvaSlide(2)" style="width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);cursor:pointer;transition:.25s"></span>
+            <span onclick="showNorvaSlide(3)" style="width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);cursor:pointer;transition:.25s"></span>
+            <span onclick="showNorvaSlide(4)" style="width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);cursor:pointer;transition:.25s"></span>
+          </div>
+          <button type="button" onclick="stepNorvaSlide(1)" style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:18px;line-height:1">›</button>
         </div>
       </div>
+
 </div>
 </div>
 </div>
@@ -204,7 +297,8 @@ button{cursor:pointer}
   <div class="modal-box">
     <div class="mono" style="color:var(--lime);margin-bottom:6px">Доступ к контактам</div>
     <h3 id="payItemTitle" style="margin:0 0 10px;font-size:20px"></h3>
-    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px">После оплаты <b>150 ₽</b> вам сразу откроется прямой телефон, Telegram или WhatsApp автора объявления.</p>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px">После оплаты <b>150 ₽</b> вам сразу откроется прямой телефон, MAX, Telegram или другой мессенджер
+ автора объявления.</p>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#b4bbb0;margin-bottom:16px;cursor:pointer">
       <input type="checkbox" id="payAgree" checked style="margin-top:2px">
       <span>Согласен с условиями оферты и политикой обработки данных</span>
@@ -325,7 +419,20 @@ function renderShell(){
         <div class="page-head"><h2>Услуги специалистов</h2></div>
         <div class="filter-bar">
           <select id="filterCityServices" onchange="renderFeeds()"></select>
-          <select id="filterCatServices" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+                  <input type="hidden" id="filterCatServices" value="">
+      </div>
+      <div class="cat-chips" id="chipsServices" style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:16px">
+
+        <button type="button" class="btn-lime" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','',this)">Все рубрики</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Дизайн и брендинг',this)">🎨 Дизайн и брендинг</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Разработка и IT',this)">💻 Разработка и IT</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Маркетинг и реклама',this)">📣 Маркетинг и реклама</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Тексты и переводы',this)">✍️ Тексты и переводы</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Видео и фото',this)">🎬 Видео и фото</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Ремонт и быт',this)">🔧 Ремонт и быт</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Автоуслуги',this)">🚗 Автоуслуги</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Другое',this)">📦 Другое</button>
+
         </div>
         <div class="cards-grid" id="servicesGrid"></div>
         <div class="pager" id="servicesPager"></div>
@@ -356,7 +463,8 @@ function renderShell(){
             <div class="field"><label>Бюджет / Цена (₽)</label><input id="pubPrice" type="number" placeholder="5000"></div>
           </div>
           <div class="field"><label>Подробное описание</label><textarea id="pubDesc" placeholder="Опишите задачу, сроки или условия работы..."></textarea></div>
-          <div class="field"><label>Ваш контакт для связи (Telegram, WhatsApp или телефон)</label><input id="pubContact" placeholder="@username или +7 900 000-00-00"></div>
+          <div class="field"><label>Ваш контакт для связи (телефон, MAX, Telegram или другой мессенджер
+)</label><input id="pubContact" placeholder="@username или +7 900 000-00-00"></div>
           <div id="pubMsg" style="font-size:13px;margin-bottom:12px;color:var(--lime)"></div>
           <button class="btn-main" style="max-width:260px" onclick="publishItem()">Опубликовать объявление ↗</button>
         </div>
@@ -454,7 +562,19 @@ function renderShell(){
         <div class="page-head"><h2>Услуги специалистов</h2></div>
         <div class="filter-bar">
           <select id="filterCityServices" onchange="renderFeeds()"></select>
-          <select id="filterCatServices" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+                  <input type="hidden" id="filterCatServices" value="">
+      </div>
+      <div class="cat-chips" id="chipsServices" style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:16px">
+        <button type="button" class="btn-lime" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','',this)">Все рубрики</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Дизайн и брендинг',this)">🎨 Дизайн и брендинг</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Разработка и IT',this)">💻 Разработка и IT</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Маркетинг и реклама',this)">📣 Маркетинг и реклама</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Тексты и переводы',this)">✍️ Тексты и переводы</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Видео и фото',this)">🎬 Видео и фото</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Ремонт и быт',this)">🔧 Ремонт и быт</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Автоуслуги',this)">🚗 Автоуслуги</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Services','Другое',this)">📦 Другое</button>
+
         </div>
         <div class="cards-grid" id="servicesGrid"></div>
         <div class="pager" id="servicesPager"></div>
@@ -464,7 +584,20 @@ function renderShell(){
         <div class="page-head"><h2>Свежие заказы от клиентов</h2></div>
         <div class="filter-bar">
           <select id="filterCityOrders" onchange="renderFeeds()"></select>
-          <select id="filterCatOrders" onchange="renderFeeds()"><option value="">Все категории</option><option>Дизайн и брендинг</option><option>Разработка и IT</option><option>Маркетинг и реклама</option><option>Тексты и переводы</option><option>Видео и фото</option><option>Ремонт и быт</option><option>Автоуслуги</option><option>Другое</option></select>
+                  <input type="hidden" id="filterCatOrders" value="">
+      </div>
+      <div class="cat-chips" id="chipsOrders" style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:16px">
+
+        <button type="button" class="btn-lime" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','',this)">Все рубрики</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Дизайн и брендинг',this)">🎨 Дизайн и брендинг</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Разработка и IT',this)">💻 Разработка и IT</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Маркетинг и реклама',this)">📣 Маркетинг и реклама</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Тексты и переводы',this)">✍️ Тексты и переводы</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Видео и фото',this)">🎬 Видео и фото</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Ремонт и быт',this)">🔧 Ремонт и быт</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Автоуслуги',this)">🚗 Автоуслуги</button>
+        <button type="button" class="btn-ghost" style="padding:7px 14px;font-size:12px;white-space:nowrap;border-radius:99px" onclick="pickCatChip('Orders','Другое',this)">📦 Другое</button>
+
         </div>
         <div class="cards-grid" id="ordersGrid"></div>
         <div class="pager" id="ordersPager"></div>
@@ -486,7 +619,8 @@ function renderShell(){
   </div>
   <div class="field"><label>Подробное описание</label><textarea id="pubDesc" placeholder="Опишите задачу, сроки или условия работы..."></textarea></div><div class="field"><label>Фотография (необязательно, сожмётся автоматически)</label><input id="pubImgFile" type="file" accept="image/*" onchange="previewPubImg(this)"><img id="pubImgPreview" style="display:none;max-height:140px;border-radius:10px;margin-top:8px;object-fit:cover"></div>
 
-  <div class="field"><label>Ваш контакт для связи (Telegram, WhatsApp или телефон)</label><input id="pubContact" placeholder="@username или +7 900 000-00-00"></div>
+  <div class="field"><label>Ваш контакт для связи (телефон, MAX, Telegram или другой мессенджер
+)</label><input id="pubContact" placeholder="@username или +7 900 000-00-00"></div>
   <div id="pubMsg" style="font-size:13px;margin-bottom:12px;color:var(--lime)"></div>
   <button class="btn-main" style="max-width:260px" onclick="publishItem()">Опубликовать объявление ↗</button>
 </div>
@@ -497,26 +631,7 @@ function renderShell(){
         <div class="box-card">Здесь будут отображаться все ваши оплаты доступа к контактам через ЮKassa.</div>
       </div>
 
-      <div class="tab-panel" id="tab-profile">
-        <div class="page-head"><h2>Личный кабинет</h2></div>
-               <div class="box-card" style="margin-bottom:16px">Ваша почта: <b>${currentUser.email}</b></div>
-        <div class="cards-grid" id="myAdsGrid"></div>
-    </div>
-
-    <div class="tab-panel" id="tab-rules">
-      <div class="page-head"><h2>⚠️ Правила сервиса NORVA</h2></div>
-      <div class="box-card" style="line-height:1.7;color:var(--text)">
-        <h3 style="color:var(--lime);margin-bottom:8px">1. Общие положения</h3>
-        <p style="margin-bottom:14px">Платформа NORVA предоставляет информационную площадку для размещения объявлений об услугах и заказах. Администрация не является стороной сделок между заказчиками и исполнителями.</p>
-        <h3 style="color:var(--lime);margin-bottom:8px">2. Требования к объявлениям</h3>
-        <p style="margin-bottom:14px">Запрещено размещать недостоверную информацию, спам, дублирующие объявления с целью накрутки, а также предложения, нарушающие законодательство РФ.</p>
-        <h3 style="color:var(--lime);margin-bottom:8px">3. Оплата доступа и расчёты</h3>
-        <p style="margin-bottom:14px">Оплата на сервисе производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за выполнение работ или оказание услуг стороны производят напрямую между собой без комиссии платформы.</p>
-        <h3 style="color:var(--lime);margin-bottom:8px">4. Ответственность и модерация</h3>
-        <p>Пользователь несёт полную ответственность за достоверность указанных контактов и содержание объявления. Администрация вправе удалить объявление при поступлении обоснованных жалоб или нарушении правил.</p>
-      </div>
-    </div>
-    </main>
+         </main>
   `;
 }
 
@@ -594,13 +709,25 @@ async function publishItem(){
   const msg = document.getElementById("pubMsg");
 
   if(!title || !desc || !contact){
-    msg.style.color = "#ff6b6b";
-    msg.textContent = "Заполните заголовок, описание и контакт для связи.";
-    return;
-  }
+  msg.style.color = "#ff6b6b";
+  msg.textContent = "Заполните заголовок, описание и контакт для связи.";
+  return;
+}
 
+const fullText = (title + " " + desc).toLowerCase();
+const numWord = "(\\d+|нол[ья]|нул[ья]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот)";
+const wordsPhoneRegex = new RegExp(`(${numWord}[\\s,\\.-]+){3,}${numWord}`, "i");
+if(/(@[a-z0-9_]{3,}|https?:\/\/|t\.me|vk\.com|wa\.me|телеграм|тг\b|ватсап|вотсап|вайбер|вконтакте|вк\b|пиши(те)? в макс|(\+7|8|7)[\s\-\(\)]*\d{3}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}|\d{7,})/.test(fullText) || wordsPhoneRegex.test(fullText)){
+  msg.style.color = "#ff6b6b";
+  msg.textContent = "Нельзя указывать телефоны (в том числе прописью), ссылки, мессенджеры и @ники в описании. Укажите их только в поле контактов.";
+  return;
+}
+
+
+   const uid = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
   const item = {
-    id: Date.now(),
+    id: uid,
+    ts: Date.now(),
     title, city, category, price, desc, contact, image: pendingImgData,
     authorEmail: currentUser.email,
     seller: currentUser.name,
@@ -611,11 +738,12 @@ async function publishItem(){
   appState[targetList].unshift(item);
 
   try{
-    await fetch(`${FB_BASE}/norva_state/${targetList}.json`, {
+    await fetch(`${FB_BASE}/norva_state/${targetList}/${uid}.json`, {
       method: "PUT",
-      body: JSON.stringify(appState[targetList])
+      body: JSON.stringify(item)
     });
   }catch(e){}
+
 
   msg.style.color = "var(--lime)";
   msg.textContent = createMode === "order" ? "Заказ опубликован в раздел «Свежие заказы»!" : "Услуга опубликована в раздел «Услуги»!";
@@ -881,15 +1009,14 @@ async function norvaResolveReport(key, deleteAd, type, adId){
 }
 setInterval(() => { if(isAdminMode) norvaLoadAdminReports(); }, 5000);
 
-async function adminDeleteItem(type, id){
+
+  async function adminDeleteItem(type, id){
   if(!isAdminMode || !confirm("Удалить это объявление навсегда?")) return;
   appState[type] = (appState[type] || []).filter(x => String(x.id) !== String(id));
-  await fetch(`${FB_BASE}/norva_state/${type}.json`, {
-    method: "PUT",
-    body: JSON.stringify(appState[type])
-  });
+  await fetch(`${FB_BASE}/norva_state/${type}/${id}.json`, { method: "DELETE" });
   renderFeeds();
 }
+
 
 async function adminBanAuthor(email){
   if(!isAdminMode || !email || !confirm("Заблокировать пользователя " + email + "?")) return;
@@ -1246,8 +1373,9 @@ async function loadState(){
     const r = await fetch(FB_BASE + "/norva_state.json");
     const j = await r.json();
     if(j){
-      appState.services = Array.isArray(j.services) ? j.services : Object.values(j.services || {});
-      appState.orders = Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {});
+      const byNewest = (a, b) => (b.ts || parseInt(b.id, 10) || 0) - (a.ts || parseInt(a.id, 10) || 0);
+      appState.services = (Array.isArray(j.services) ? j.services : Object.values(j.services || {})).filter(Boolean).sort(byNewest);
+      appState.orders = (Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {})).filter(Boolean).sort(byNewest);
     }
   }catch(e){}
 }
@@ -1612,6 +1740,30 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
   const auth = document.getElementById("authScreen");
   if(auth){ [...auth.children].forEach(el => { if(el.id === "appShell" || el.tagName === "FOOTER" || el.classList.contains("modal-bg") || el.id === "toast") document.body.appendChild(el); }); }
 })();
+function pickCatChip(kind, val, btn){
+  const inp = document.getElementById("filterCat" + kind);
+  if(inp) inp.value = val;
+  document.querySelectorAll("#chips" + kind + " button").forEach(b => b.className = "btn-ghost");
+  if(btn) btn.className = "btn-lime";
+  renderFeeds();
+}
+let norvaSlideIdx = 0;
+function showNorvaSlide(i){
+  const slides = document.querySelectorAll("#norvaPromoSlider .n-slide");
+  const dots = document.querySelectorAll("#norvaDots span");
+  if(!slides.length) return;
+  norvaSlideIdx = (i + slides.length) % slides.length;
+  slides.forEach((s, idx) => s.style.display = idx === norvaSlideIdx ? "block" : "none");
+  dots.forEach((d, idx) => {
+    d.style.width = idx === norvaSlideIdx ? "18px" : "6px";
+    d.style.background = idx === norvaSlideIdx ? "#a3e635" : "rgba(255,255,255,.25)";
+  });
+}
+function stepNorvaSlide(dir){ showNorvaSlide(norvaSlideIdx + dir); }
+setInterval(() => {
+  const auth = document.getElementById("authScreen");
+  if(auth && getComputedStyle(auth).display !== "none") stepNorvaSlide(1);
+}, 4000);
 </script>
 </body>
 </html>
