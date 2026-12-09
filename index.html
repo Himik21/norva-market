@@ -326,6 +326,8 @@ function checkSession(){
   }
 }
 
+let authToken = "";
+
 async function sendLoginCode(){
   const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   const err = document.getElementById("emailErr");
@@ -335,11 +337,9 @@ async function sendLoginCode(){
     err.textContent = "Введите корректный адрес электронной почты.";
     return;
   }
-  generatedCode = String(Math.floor(1000 + Math.random() * 9000));
   pendingEmail = email;
-  const timeStr = new Date(Date.now() + 9e5).toTimeString().slice(0,5);
   if(email === "test@norva-market.ru"){
-    generatedCode = "7777";
+    authToken = "TEST";
     document.getElementById("targetEmailText").textContent = email;
     document.getElementById("stepEmail").style.display = "none";
     document.getElementById("stepCode").style.display = "block";
@@ -351,46 +351,74 @@ async function sendLoginCode(){
   btn.disabled = true;
   btn.textContent = "Отправляем код...";
   try{
-    await fetch("https://api.emailjs.com/api/v1.0/email/send",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        service_id:"service_tve1hgn",
-        template_id:"template_wvracay",
-        user_id:"cv5yI1ZkPrDs72XT5",
-        template_params:{email:email,passcode:generatedCode,time:timeStr}
-      })
+    const res = await fetch("/api/auth-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "send", email })
     });
-  }catch(e){}
+    const data = await res.json();
+    if(!res.ok || !data.ok){
+      err.textContent = data.error || "Ошибка отправки кода.";
+      btn.disabled = false;
+      btn.textContent = "Продолжить ↗";
+      return;
+    }
+    authToken = data.token;
+    document.getElementById("targetEmailText").textContent = email;
+    document.getElementById("stepEmail").style.display = "none";
+    document.getElementById("stepCode").style.display = "block";
+    document.getElementById("loginCodeInput").value = "";
+    document.getElementById("loginCodeInput").focus();
+  }catch(e){
+    err.textContent = "Ошибка сети. Попробуйте позже.";
+  }
   btn.disabled = false;
   btn.textContent = "Продолжить ↗";
-
-  document.getElementById("targetEmailText").textContent = email;
-  document.getElementById("stepEmail").style.display = "none";
-  document.getElementById("stepCode").style.display = "block";
-  document.getElementById("loginCodeInput").value = "";
-  document.getElementById("loginCodeInput").focus();
 }
 
-function verifyLoginCode(){
+async function verifyLoginCode(){
   const val = document.getElementById("loginCodeInput").value.trim();
   const err = document.getElementById("codeErr");
- const cfToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
+  const cfToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
   const isTestMod = (pendingEmail && pendingEmail.trim().toLowerCase() === "test@norva-market.ru" && String(val).trim() === "7777");
+
   if(!isTestMod && location.protocol !== "file:" && !cfToken){
     err.textContent = "Подтвердите, что вы не робот (капча).";
     return;
   }
-  if(!isTestMod && val !== generatedCode){
 
-
-    err.textContent = "Неверный код из письма. Проверьте почту.";
-    return;
+  if(!isTestMod){
+    if(!/^\d{6}$/.test(val)){
+      err.textContent = "Введите 6-значный код из письма.";
+      return;
+    }
+    try{
+      const res = await fetch("/api/auth-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "verify",
+          email: pendingEmail,
+          code: val,
+          token: authToken
+        })
+      });
+      const data = await res.json();
+      if(data.token) authToken = data.token;
+      if(!res.ok || !data.ok){
+        err.textContent = data.error || "Неверный код из письма. Проверьте почту.";
+        return;
+      }
+    }catch(e){
+      err.textContent = "Ошибка проверки кода. Попробуйте снова.";
+      return;
+    }
   }
+
   currentUser = {email: pendingEmail, name: pendingEmail.split("@")[0]};
   localStorage.setItem("norva_user", JSON.stringify(currentUser));
-checkSession();
-  }
+  checkSession();
+}
 function renderShell(){
   document.getElementById("appShell").innerHTML = `
     <aside class="sidebar">
