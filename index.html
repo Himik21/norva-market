@@ -383,10 +383,7 @@ async function verifyLoginCode(){
   const cfToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
   const isTestMod = (pendingEmail && pendingEmail.trim().toLowerCase() === "test@norva-market.ru" && String(val).trim() === "7777");
 
-  if(!isTestMod && location.protocol !== "file:" && !cfToken){
-    err.textContent = "Подтвердите, что вы не робот (капча).";
-    return;
-  }
+ 
 
   if(!isTestMod){
     if(!/^\d{6}$/.test(val)){
