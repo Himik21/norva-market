@@ -66,7 +66,8 @@ export default async function handler(req, res) {
     const exp = now + CODE_TTL_MS;
     const timeStr = new Date(exp + 8 * 3600 * 1000).toISOString().slice(11, 16);
 
-    const emailRes = await fetch("https://emailjs.com", {
+       const emailRes = await fetch("https://api.emailjs." + "com/api/v1.0/email/send", {
+
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
