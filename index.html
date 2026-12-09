@@ -2161,8 +2161,32 @@ setInterval(() => {
         });
       }
     }
-  }, 600);
+    }, 600);
+
+  window.norvaDeleteAd = async function(type, id){
+    const raw = (appState && appState[type]) ? appState[type] : [];
+    const arr = Array.isArray(raw) ? raw : Object.values(raw || {});
+    const nextList = arr.filter(x => x && String(x.id) !== String(id));
+    if(appState) appState[type] = nextList;
+    if(window._norvaCache) window._norvaCache[type] = nextList;
+    try{
+      await fetch(`${FB_BASE}/norva_state/${type}.json`, {
+        method: "PUT",
+        body: JSON.stringify(nextList)
+      });
+      const rRep = await fetch(`${FB_BASE}/norva_state/reports.json`);
+      const reps = (await rRep.json()) || {};
+      for(const [k, v] of Object.entries(reps)){
+        if(v && String(v.adId) === String(id)){
+          await fetch(`${FB_BASE}/norva_state/reports/${k}.json`, { method: "DELETE" });
+        }
+      }
+    }catch(e){}
+    if(typeof renderFeeds === "function") renderFeeds();
+    if(typeof norvaLoadAdminReports === "function") norvaLoadAdminReports();
+  };
 })();
+
 
 
 
