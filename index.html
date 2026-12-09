@@ -2019,7 +2019,8 @@ setInterval(() => {
   };
 
      function renderExtrasInCabinet(){
-       const box = document.getElementById("norva-clean-view") || document.getElementById("tab-profile");
+      const box = document.getElementById("tab-profile") || document.getElementById("norva-clean-view");
+
 
     if(!box || box.querySelector("#norva-taken-sec")) return;
     const me = getUserEmail();
