@@ -126,7 +126,7 @@ button{cursor:pointer}
         <p>Мы отправили 4-значный код на <b id="targetEmailText" style="color:#fff"></b></p>
         <div class="field">
           <label>Код подтверждения</label>
-          <input id="loginCodeInput" type="text" maxlength="4" placeholder="• • • •" style="letter-spacing:8px;font-size:20px;text-align:center;font-weight:800" onkeydown="if(event.key==='Enter')verifyLoginCode()">
+          <input id="loginCodeInput" type="text" maxlength="6" placeholder="• • • • • •" style="letter-spacing:8px;font-size:20px;text-align:center;font-weight:800" onkeydown="if(event.key==='Enter')verifyLoginCode()">
         </div>
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAGePwgl6AYUj5RsX" data-theme="dark" style="margin-bottom:14px"></div><div class="err-msg" id="codeErr"></div>
         <button class="btn-main" onclick="verifyLoginCode()">Войти в кабинет ↗</button>
