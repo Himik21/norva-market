@@ -2051,35 +2051,45 @@ setInterval(() => {
 
   }
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".nav-item");
-    if(!btn) return;
-    const tab = btn.dataset.tab || "";
-    const txt = btn.textContent || "";
-    if(tab === "profile" || txt.includes("Личный кабинет")){
-      setTimeout(renderExtrasInCabinet, 60);
-    }
-    if(tab === "payments" || txt.includes("История платежей")){
-      e.stopImmediatePropagation();
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
-      const main = document.querySelector("main.main, main, .main") || document.body;
-      main.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); p.style.display = "none"; });
-      let box = document.getElementById("norva-clean-view");
-      if(!box){ box = document.createElement("div"); box.id = "norva-clean-view"; main.appendChild(box); }
-      box.style.display = "block";
-      const me = getUserEmail();
-      const myPays = (appState.payments || []).filter(p => !p.email || p.email.toLowerCase() === me);
-      box.innerHTML = '<div style="max-width:960px;margin:0 auto">' +
-        '<div class="page-head"><h2>💳 История платежей</h2></div>' +
-        (myPays.length ? myPays.map(p =>
-          '<div class="box-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
-            '<div><b style="color:#fff">' + escH(p.title) + '</b><div style="color:#94a3b8;font-size:12px;margin-top:4px">' + escH(p.date) + '</div></div>' +
-            '<div style="text-align:right"><b style="color:#a3e635;font-size:15px">' + escH(p.amount) + ' ₽</b><div style="color:#4ade80;font-size:12px;margin-top:4px">● ' + escH(p.status) + '</div></div>' +
-          '</div>'
-        ).join("") : '<div class="box-card" style="color:#94a3b8">Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически.</div>') +
-      '</div>';
-    }
-       }, true);
+       if(typeof switchTab === "function"){
+    const origSwitchTab = switchTab;
+    window.switchTab = function(tabName){
+      const main = (typeof getActiveMain === "function" ? getActiveMain() : document.querySelector(".main-area")) || document.body;
+      main.querySelectorAll(".tab-panel").forEach(p => { p.style.display = ""; });
+      const pv = document.getElementById("norva-payments-view");
+      const cv = document.getElementById("norva-clean-view");
+      const ts = document.getElementById("norva-taken-sec");
+      if(tabName !== "profile"){
+        if(cv) cv.style.display = "none";
+        if(ts) ts.remove();
+      }
+      if(tabName === "payments"){
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === "payments"));
+        main.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        let box = pv;
+        if(!box){ box = document.createElement("div"); box.id = "norva-payments-view"; main.appendChild(box); }
+        box.style.display = "block";
+        const me = getUserEmail();
+        const myPays = (appState.payments || []).filter(p => !p.email || p.email.toLowerCase() === me);
+        box.innerHTML = '<div style="max-width:960px;margin:0 auto">' +
+          '<div class="page-head"><h2>💳 История платежей</h2></div>' +
+          (myPays.length ? myPays.map(p =>
+            '<div class="box-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+              '<div><b style="color:#fff">' + escH(p.title) + '</b><div style="color:#94a3b8;font-size:12px;margin-top:4px">' + escH(p.date) + '</div></div>' +
+              '<div style="text-align:right"><b style="color:#a3e635;font-size:15px">' + escH(p.amount) + ' ₽</b><div style="color:#4ade80;font-size:12px;margin-top:4px">● ' + escH(p.status) + '</div></div>' +
+            '</div>'
+          ).join("") : '<div class="box-card" style="color:#94a3b8">Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически.</div>') +
+        '</div>';
+        return;
+      }
+      if(pv) pv.style.display = "none";
+      origSwitchTab(tabName);
+      if(tabName === "profile") setTimeout(renderExtrasInCabinet, 60);
+    };
+  }
+
+
+
 
   window.norvaAdminModAction = async function(id, act){
     const idx = (appState.services || []).findIndex(s => String(s.id) === String(id));
@@ -2130,8 +2140,12 @@ setInterval(() => {
   }
 
   setInterval(() => {
-    const cab = document.getElementById("norva-clean-view");
-    if(cab && cab.style.display !== "none" && cab.textContent.includes("Личный кабинет")) renderExtrasInCabinet();
+        const activeNav = document.querySelector(".nav-item.active");
+    const isProfileTab = activeNav && (activeNav.dataset.tab === "profile" || activeNav.textContent.includes("Личный кабинет"));
+    const sec = document.getElementById("norva-taken-sec");
+    if(isProfileTab){ renderExtrasInCabinet(); }
+    else if(sec){ sec.remove(); }
+
     if(isAdmin()){
       renderAdminPendingQueue();
       const srvGrid = document.getElementById("servicesGrid");
