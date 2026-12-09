@@ -1920,27 +1920,30 @@ setInterval(() => {
     if(changed) localStorage.setItem("norva_synced_pays", JSON.stringify(synced));
   }, 1500);
 
-  if(typeof renderFeeds === "function"){
-    const _origRenderFeeds = renderFeeds;
-    renderFeeds = function(){
-      const allOrders = appState.orders || [];
-      const allServices = appState.services || [];
-      if(!isAdmin()){
-        appState.orders = allOrders.filter(o => !o.orderStatus || o.orderStatus === "open");
-        appState.services = allServices.filter(s => s.moderated !== "pending" && s.moderated !== "rejected");
-      }
-      _origRenderFeeds();
-      appState.orders = allOrders;
-      appState.services = allServices;
+    const hourglassStyle = document.createElement("style");
+  hourglassStyle.textContent = "@keyframes norvaHourglassFlip { 0%, 40% { transform: rotate(0deg); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } } .norva-hg { display:inline-block; animation: norvaHourglassFlip 2.6s ease-in-out infinite; }";
+  document.head.appendChild(hourglassStyle);
 
-      const srvGrid = document.getElementById("servicesGrid");
-      if(srvGrid){
-        const visibleList = isAdmin() ? allServices : allServices.filter(s => s.moderated !== "pending" && s.moderated !== "rejected");
-        const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
-        const curP = (typeof pageServices !== "undefined" ? pageServices : 1);
-        srvGrid.querySelectorAll(".item-card").forEach((card, idx) => {
-          const item = visibleList[(curP - 1) * perP + idx];
-          if(!item) return;
+  const applyFeedVisibilityFilter = () => {
+    const srvGrid = document.getElementById("servicesGrid");
+    if(srvGrid){
+      const allSrv = appState.services || [];
+      const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
+      const curP = (typeof pageServices !== "undefined" ? pageServices : 1);
+      srvGrid.querySelectorAll(".item-card").forEach((card, idx) => {
+        const item = allSrv[(curP - 1) * perP + idx];
+        if(!item) return;
+        if(!isAdmin()){
+          if(item.moderated === "pending" || item.moderated === "rejected"){
+            card.style.display = "none";
+          } else if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
+            const b = document.createElement("div");
+            b.className = "verified-badge";
+            b.style.cssText = "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px;";
+            b.textContent = "✓ Проверенный специалист";
+            card.prepend(b);
+          }
+        } else {
           if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
             const b = document.createElement("div");
             b.className = "verified-badge";
@@ -1948,22 +1951,32 @@ setInterval(() => {
             b.textContent = "✓ Проверенный специалист";
             card.prepend(b);
           }
-          if(isAdmin() && item.moderated === "pending" && !card.querySelector(".mod-approve-btn")){
-            const btn = document.createElement("button");
-            btn.className = "btn-lime mod-approve-btn";
-            btn.style.cssText = "margin-top:8px;padding:6px 12px;font-size:12px;";
-            btn.textContent = "✅ Одобрить специалиста";
-            btn.onclick = async () => {
-              item.moderated = "approved";
-              await syncMarketState();
-              renderFeeds();
-            };
-            card.appendChild(btn);
+          if(item.moderated !== "approved" && !card.querySelector(".mod-wide-btn")){
+            const wideBtn = document.createElement("button");
+            wideBtn.className = "btn-lime mod-wide-btn";
+            wideBtn.style.cssText = "width:100%;margin-top:10px;padding:9px 12px;font-size:13px;font-weight:700;";
+            wideBtn.textContent = "✅ Одобрить специалиста";
+            wideBtn.onclick = () => norvaAdminModAction(item.id, "approve");
+            card.appendChild(wideBtn);
           }
-        });
-      }
-    };
-  }
+        }
+      });
+    }
+    const ordGrid = document.getElementById("ordersGrid");
+    if(ordGrid && !isAdmin()){
+      const allOrd = appState.orders || [];
+      const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
+      const curP = (typeof pageOrders !== "undefined" ? pageOrders : 1);
+      ordGrid.querySelectorAll(".item-card").forEach((card, idx) => {
+        const item = allOrd[(curP - 1) * perP + idx];
+        if(item && item.orderStatus && item.orderStatus !== "open"){
+          card.style.display = "none";
+        }
+      });
+    }
+  };
+  setInterval(applyFeedVisibilityFilter, 300);
+
 
   window.norvaOrderAction = async function(id, act){
     const ord = (appState.orders || []).find(x => String(x.id) === String(id));
@@ -2133,14 +2146,12 @@ setInterval(() => {
             b.textContent = "✓ Проверенный специалист";
             card.prepend(b);
           }
-          const bar = card.querySelector(".admin-bar");
-          if(bar && item.moderated !== "approved" && !bar.querySelector(".mod-approve-btn")){
-            const btn = document.createElement("button");
-            btn.className = "btn-lime mod-approve-btn";
-            btn.style.cssText = "margin:0;padding:6px 10px;font-size:11px;";
-            btn.textContent = "✅ Одобрить";
-            btn.onclick = () => norvaAdminModAction(item.id, "approve");
-            bar.prepend(btn);
+                    const hgBadge = document.createElement("span");
+          hgBadge.className = "mod-approve-btn";
+          hgBadge.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.45);color:#facc15;font-size:11px;font-weight:700;";
+          hgBadge.innerHTML = '<span class="norva-hg">⏳</span> На проверке';
+          bar.prepend(hgBadge);
+
           }
         });
       }
