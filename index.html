@@ -123,7 +123,7 @@ button{cursor:pointer}
       <!-- Шаг 2: Ввод кода из письма -->
       <div id="stepCode" style="display:none">
         <h1>Введите код</h1>
-        <p>Мы отправили 4-значный код на <b id="targetEmailText" style="color:#fff"></b></p>
+        <p>Мы отправили 6-значный код на <b id="targetEmailText" style="color:#fff"></b></p>
         <div class="field">
           <label>Код подтверждения</label>
           <input id="loginCodeInput" type="text" maxlength="6" placeholder="• • • • • •" style="letter-spacing:8px;font-size:20px;text-align:center;font-weight:800" onkeydown="if(event.key==='Enter')verifyLoginCode()">
@@ -369,6 +369,7 @@ async function sendLoginCode(){
     document.getElementById("stepCode").style.display = "block";
     document.getElementById("loginCodeInput").value = "";
     document.getElementById("loginCodeInput").focus();
+if(window.turnstile) turnstile.reset();
   }catch(e){
     err.textContent = "Ошибка сети. Попробуйте позже.";
   }
