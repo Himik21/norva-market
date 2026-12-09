@@ -2163,7 +2163,8 @@ setInterval(() => {
     }
     }, 600);
 
-  window.norvaDeleteAd = async function(type, id){
+    window.adminDeleteItem = async function(type, id){
+
     const raw = (appState && appState[type]) ? appState[type] : [];
     const arr = Array.isArray(raw) ? raw : Object.values(raw || {});
     const nextList = arr.filter(x => x && String(x.id) !== String(id));
