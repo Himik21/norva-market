@@ -2061,12 +2061,92 @@ setInterval(() => {
         ).join("") : '<div class="box-card" style="color:#94a3b8">Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически.</div>') +
       '</div>';
     }
-      }, true);
+       }, true);
+
+  window.norvaAdminModAction = async function(id, act){
+    const idx = (appState.services || []).findIndex(s => String(s.id) === String(id));
+    if(idx === -1) return;
+    if(act === "approve"){
+      appState.services[idx].moderated = "approved";
+      await syncMarketState();
+      if(typeof renderFeeds === "function") renderFeeds();
+      renderAdminPendingQueue();
+      alert("✅ Специалист одобрен! Объявление опубликовано со значком «✓ Проверенный специалист».");
+    } else if(act === "reject"){
+      if(!confirm("Отклонить и удалить эту анкету?")) return;
+      appState.services.splice(idx, 1);
+      await syncMarketState();
+      if(typeof renderFeeds === "function") renderFeeds();
+      renderAdminPendingQueue();
+    }
+  };
+
+  function renderAdminPendingQueue(){
+    if(!isAdmin()) return;
+    const reportsBox = document.getElementById("norvaAdminReportsList");
+    const host = reportsBox ? reportsBox.parentElement : null;
+    if(!host) return;
+    let qBox = document.getElementById("norvaAdminPendingBox");
+    if(!qBox){
+      qBox = document.createElement("div");
+      qBox.id = "norvaAdminPendingBox";
+      qBox.style.cssText = "margin-bottom:18px;padding:14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35)";
+      host.prepend(qBox);
+    }
+    const pending = (appState.services || []).filter(s => s.moderated === "pending");
+    qBox.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+      '<b style="color:#facc15;font-size:15px">⏳ Новые услуги на проверке (' + pending.length + ')</b>' +
+      '<span style="color:#94a3b8;font-size:12px">Не видны клиентам до вашего одобрения</span>' +
+    '</div>' +
+    (pending.length ? pending.map(s =>
+      '<div class="box-card" style="margin-bottom:10px;border:1px solid rgba(250,204,21,.3)">' +
+        '<div style="color:#fff;font-weight:700;font-size:14px">' + escH(s.title) + ' <span style="color:#a3e635">(' + escH(s.price || "") + ')</span></div>' +
+        '<div style="color:#cbd5e1;font-size:12px;margin:5px 0">' + escH(s.desc || "") + '</div>' +
+        '<div style="color:#94a3b8;font-size:12px;margin-bottom:8px">📍 ' + escH(s.city || "Город не указан") + ' | 📞 ' + escH(s.contact || "Нет телефона") + ' | ✉️ ' + escH(s.authorEmail || "") + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn-lime" style="padding:6px 12px;font-size:12px" onclick="norvaAdminModAction(\'' + escH(s.id) + '\',\'approve\')">✅ Одобрить и дать галочку «Проверен»</button>' +
+          '<button class="btn-ghost" style="padding:6px 12px;font-size:12px;color:#ff6b6b;border-color:#5a2828" onclick="norvaAdminModAction(\'' + escH(s.id) + '\',\'reject\')">❌ Отклонить и удалить</button>' +
+        '</div>' +
+      '</div>'
+    ).join("") : '<div style="color:#94a3b8;font-size:13px">Новых анкет на проверку сейчас нет.</div>');
+  }
+
   setInterval(() => {
     const cab = document.getElementById("norva-clean-view");
     if(cab && cab.style.display !== "none" && cab.textContent.includes("Личный кабинет")) renderExtrasInCabinet();
+    if(isAdmin()){
+      renderAdminPendingQueue();
+      const srvGrid = document.getElementById("servicesGrid");
+      if(srvGrid){
+        (appState.services || []).forEach((item, i) => {
+          const cards = srvGrid.querySelectorAll(".item-card");
+          const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
+          const curP = (typeof pageServices !== "undefined" ? pageServices : 1);
+          const cardIdx = i - (curP - 1) * perP;
+          const card = cards[cardIdx];
+          if(!card || !item) return;
+          if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
+            const b = document.createElement("div");
+            b.className = "verified-badge";
+            b.style.cssText = "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px;";
+            b.textContent = "✓ Проверенный специалист";
+            card.prepend(b);
+          }
+          const bar = card.querySelector(".admin-bar");
+          if(bar && item.moderated !== "approved" && !bar.querySelector(".mod-approve-btn")){
+            const btn = document.createElement("button");
+            btn.className = "btn-lime mod-approve-btn";
+            btn.style.cssText = "margin:0;padding:6px 10px;font-size:11px;";
+            btn.textContent = "✅ Одобрить";
+            btn.onclick = () => norvaAdminModAction(item.id, "approve");
+            bar.prepend(btn);
+          }
+        });
+      }
+    }
   }, 600);
 })();
+
 
 
 
