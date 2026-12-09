@@ -2043,9 +2043,12 @@ setInterval(() => {
 
     const sec = document.createElement("div");
     sec.id = "norva-taken-sec";
-    sec.style.cssText = "max-width:960px;margin:20px auto 0";
-    sec.innerHTML = '<h3 style="color:#fff;margin-bottom:12px;font-size:16px">🛠 Принятые заказы (В работе)</h3>' + takenHtml;
-    box.appendChild(sec);
+     const cleanView = document.getElementById("norva-clean-view");
+  if(!cleanView || document.getElementById("norva-taken-sec")) return;
+  sec.style.cssText = "max-width:960px;margin:20px auto 0";
+  sec.innerHTML = '<h3 style="color:#fff;margin-bottom:12px;font-size:16px">🛠 Принятые заказы (В работе)</h3>' + takenHtml;
+  cleanView.insertAdjacentElement("afterend", sec);
+
   }
 
   document.addEventListener("click", (e) => {
