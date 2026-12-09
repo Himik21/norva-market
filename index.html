@@ -1795,7 +1795,8 @@ setInterval(() => {
 (function(){
   const escH = s => String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   const getUserEmail = () => ((window.currentUser && currentUser.email) || (JSON.parse(localStorage.getItem("norva_user")||"{}").email) || "").trim().toLowerCase();
-  const isAdmin = () => Boolean(window.isAdminMode);
+    const isAdmin = () => (typeof isAdminMode !== "undefined" && Boolean(isAdminMode));
+
 
   async function syncMarketState(){
     if(typeof FB_BASE === "undefined" || typeof appState === "undefined") return;
