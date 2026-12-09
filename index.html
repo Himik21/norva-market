@@ -1790,6 +1790,283 @@ setInterval(() => {
   const auth = document.getElementById("authScreen");
   if(auth && getComputedStyle(auth).display !== "none") stepNorvaSlide(1);
 }, 4000);
+
+/* === NORVA PRO MARKETPLACE MODULE === */
+(function(){
+  const escH = s => String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const getUserEmail = () => ((window.currentUser && currentUser.email) || (JSON.parse(localStorage.getItem("norva_user")||"{}").email) || "").trim().toLowerCase();
+  const isAdmin = () => Boolean(window.isAdminMode);
+
+  async function syncMarketState(){
+    if(typeof FB_BASE === "undefined" || typeof appState === "undefined") return;
+    try{
+      await fetch(`${FB_BASE}/norva_state.json`, {
+        method: "PUT",
+        body: JSON.stringify({
+          services: appState.services || [],
+          orders: appState.orders || [],
+          payments: appState.payments || []
+        })
+      });
+    }catch(e){}
+  }
+
+  if(typeof loadState === "function"){
+    const _origLoad = loadState;
+    loadState = async function(){
+      await _origLoad();
+      try{
+        const r = await fetch(`${FB_BASE}/norva_state/payments.json`);
+        const p = await r.json();
+        appState.payments = Array.isArray(p) ? p : Object.values(p || {});
+      }catch(e){ if(!Array.isArray(appState.payments)) appState.payments = []; }
+    };
+  }
+
+  if(typeof publishItem === "function"){
+    const _origPub = publishItem;
+    publishItem = async function(){
+      const wasService = (typeof createMode !== "undefined" && createMode === "service");
+      await _origPub();
+      if(wasService && Array.isArray(appState.services) && appState.services.length){
+        const newest = appState.services[0];
+        if(newest && !newest.moderated){
+          newest.moderated = "pending";
+          await syncMarketState();
+          alert("Ваша услуга отправлена на проверку администратору. После подтверждения данных она появится в общем каталоге со значком «Проверенный специалист».");
+        }
+      }
+    };
+  }
+
+  function hasForbiddenContacts(txt){
+    const s = String(txt || "").toLowerCase();
+    if(/(https?:\/\/|www\.|t\.me\/|vk\.com\/|wa\.me\/|[a-zа-я0-9-]+\.(ru|com|net|org|su|рф|me|io|xyz|info|biz)\b)/i.test(s)) return true;
+    if(/@[a-z0-9_]{3,}/i.test(s)) return true;
+    if(s.replace(/\D/g, "").length >= 7) return true;
+    return false;
+  }
+
+  if(typeof rateAd === "function"){
+    rateAd = async function(type, id, stars){
+      const item = (appState[type] || []).find(x => String(x.id) === String(id));
+      if(!item) return;
+      const me = getUserEmail();
+      if(me && (item.authorEmail||"").toLowerCase() === me){ alert("Нельзя оценивать собственное объявление."); return; }
+      const text = prompt(`Вы выбрали ${stars} из 5 ★. Напишите честный отзыв (без телефонов и ссылок, до 180 символов):`);
+      if(text === null) return;
+      if(hasForbiddenContacts(text)){
+        alert("❌ В отзыве запрещено указывать номера телефонов, @ники или любые ссылки на сторонние сайты!");
+        return;
+      }
+      const isAnon = confirm("Нажмите ОК, чтобы опубликовать отзыв АНОНИМНО, или Отмена — чтобы указать ваше имя.");
+      if(!Array.isArray(item.reviews)) item.reviews = [];
+      item.reviews.unshift({
+        stars: Number(stars),
+        text: text.trim().slice(0, 180),
+        author: isAnon ? "Анонимный клиент" : (me ? me.split("@")[0] : "Клиент"),
+        date: new Date().toLocaleDateString("ru-RU")
+      });
+      await syncMarketState();
+      if(typeof renderFeeds === "function") renderFeeds();
+      alert("Спасибо! Ваш отзыв опубликован.");
+    };
+  }
+
+  window.norvaRecordPaymentAndTake = async function(type, id, amount, title){
+    const me = getUserEmail();
+    if(!Array.isArray(appState.payments)) appState.payments = [];
+    appState.payments.unshift({
+      id: "pay_" + Date.now(),
+      email: me,
+      type: type,
+      itemId: String(id),
+      title: title || (type === "orders" ? "Открытие заказа" : "Открытие контакта специалиста"),
+      amount: Number(amount) || 150,
+      status: "Оплачено",
+      date: new Date().toLocaleString("ru-RU")
+    });
+    if(type === "orders"){
+      const ord = (appState.orders || []).find(x => String(x.id) === String(id));
+      if(ord){
+        ord.orderStatus = "taken";
+        ord.takenBy = me;
+        ord.takenAt = new Date().toLocaleString("ru-RU");
+      }
+    }
+    await syncMarketState();
+    if(typeof renderFeeds === "function") renderFeeds();
+  };
+
+  setTimeout(() => {
+    const unlocked = JSON.parse(localStorage.getItem("norva_unlocked") || "[]").map(String);
+    const synced = JSON.parse(localStorage.getItem("norva_synced_pays") || "[]").map(String);
+    let changed = false;
+    unlocked.forEach(uid => {
+      if(!synced.includes(uid)){
+        const ord = (appState.orders || []).find(x => String(x.id) === uid);
+        const srv = (appState.services || []).find(x => String(x.id) === uid);
+        if(ord && ord.orderStatus !== "taken"){
+          window.norvaRecordPaymentAndTake("orders", uid, 150, ord.title);
+          changed = true;
+        } else if(srv){
+          window.norvaRecordPaymentAndTake("services", uid, 150, srv.title);
+          changed = true;
+        }
+        synced.push(uid);
+      }
+    });
+    if(changed) localStorage.setItem("norva_synced_pays", JSON.stringify(synced));
+  }, 1500);
+
+  if(typeof renderFeeds === "function"){
+    const _origRenderFeeds = renderFeeds;
+    renderFeeds = function(){
+      const allOrders = appState.orders || [];
+      const allServices = appState.services || [];
+      if(!isAdmin()){
+        appState.orders = allOrders.filter(o => !o.orderStatus || o.orderStatus === "open");
+        appState.services = allServices.filter(s => s.moderated !== "pending" && s.moderated !== "rejected");
+      }
+      _origRenderFeeds();
+      appState.orders = allOrders;
+      appState.services = allServices;
+
+      const srvGrid = document.getElementById("servicesGrid");
+      if(srvGrid){
+        const visibleList = isAdmin() ? allServices : allServices.filter(s => s.moderated !== "pending" && s.moderated !== "rejected");
+        const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
+        const curP = (typeof pageServices !== "undefined" ? pageServices : 1);
+        srvGrid.querySelectorAll(".item-card").forEach((card, idx) => {
+          const item = visibleList[(curP - 1) * perP + idx];
+          if(!item) return;
+          if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
+            const b = document.createElement("div");
+            b.className = "verified-badge";
+            b.style.cssText = "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px;";
+            b.textContent = "✓ Проверенный специалист";
+            card.prepend(b);
+          }
+          if(isAdmin() && item.moderated === "pending" && !card.querySelector(".mod-approve-btn")){
+            const btn = document.createElement("button");
+            btn.className = "btn-lime mod-approve-btn";
+            btn.style.cssText = "margin-top:8px;padding:6px 12px;font-size:12px;";
+            btn.textContent = "✅ Одобрить специалиста";
+            btn.onclick = async () => {
+              item.moderated = "approved";
+              await syncMarketState();
+              renderFeeds();
+            };
+            card.appendChild(btn);
+          }
+        });
+      }
+    };
+  }
+
+  window.norvaOrderAction = async function(id, act){
+    const ord = (appState.orders || []).find(x => String(x.id) === String(id));
+    if(!ord) return;
+    if(act === "done"){
+      if(!confirm("Отметить заказ как выполненный?")) return;
+      ord.orderStatus = "done";
+      await syncMarketState();
+      if(typeof renderCleanCabinet === "function") renderCleanCabinet();
+    } else if(act === "return"){
+      if(!confirm("Отказаться от заказа и вернуть его обратно в «Свежие заказы» для других специалистов?")) return;
+      ord.orderStatus = "open";
+      ord.takenBy = "";
+      await syncMarketState();
+      if(typeof renderFeeds === "function") renderFeeds();
+      if(typeof renderCleanCabinet === "function") renderCleanCabinet();
+    } else if(act === "report"){
+      const reason = prompt("Опишите причину жалобы на заказчика (грубость, фейк, неверный номер):");
+      if(!reason) return;
+      ord.orderStatus = "complaint";
+      ord.complaintText = reason;
+      if(typeof FB_BASE !== "undefined"){
+        await fetch(`${FB_BASE}/norva_state/reports.json`, {
+          method: "POST",
+          body: JSON.stringify({
+            type: "orders",
+            adId: ord.id,
+            title: ord.title,
+            reason: reason,
+            from: getUserEmail(),
+            date: new Date().toLocaleString("ru-RU")
+          })
+        }).catch(()=>{});
+      }
+      await syncMarketState();
+      if(typeof renderFeeds === "function") renderFeeds();
+      if(typeof renderCleanCabinet === "function") renderCleanCabinet();
+      alert("Жалоба отправлена администратору! Заказ временно снят с биржи до проверки.");
+    }
+  };
+
+     function renderExtrasInCabinet(){
+    const box = document.getElementById("norva-clean-view");
+    if(!box || box.querySelector("#norva-taken-sec")) return;
+    const me = getUserEmail();
+    const takenOrders = (appState.orders || []).filter(o => (o.takenBy || "").toLowerCase() === me && o.orderStatus === "taken");
+    const takenHtml = takenOrders.length ? takenOrders.map(o =>
+      '<div class="box-card" style="margin-bottom:12px;border:1px solid rgba(163,230,53,.35)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
+          '<b style="color:#fff;font-size:15px">' + escH(o.title) + '</b>' +
+          '<span style="background:rgba(163,230,53,.15);color:#a3e635;padding:3px 9px;border-radius:6px;font-size:12px">В работе</span>' +
+        '</div>' +
+        '<div style="color:#cbd5e1;font-size:13px;margin-bottom:8px">' + escH(o.desc || "") + '</div>' +
+        '<div style="color:#a3e635;font-size:13px;margin-bottom:10px">📞 Контакт заказчика: <b>' + escH(o.contact || "Открыт") + '</b></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+          '<button class="btn-lime" style="padding:7px 12px;font-size:12px" onclick="norvaOrderAction(\'' + escH(o.id) + '\',\'done\')">✅ Выполнено</button>' +
+          '<button class="btn-ghost" style="padding:7px 12px;font-size:12px" onclick="norvaOrderAction(\'' + escH(o.id) + '\',\'return\')">↩️ Отказаться (вернуть на биржу)</button>' +
+          '<button class="btn-ghost" style="padding:7px 12px;font-size:12px;color:#ff6b6b;border-color:#5a2828" onclick="norvaOrderAction(\'' + escH(o.id) + '\',\'report\')">🚩 Пожаловаться</button>' +
+        '</div>' +
+      '</div>'
+    ).join("") : '<div class="box-card" style="color:#94a3b8;font-size:13px">У вас пока нет принятых в работу заказов.</div>';
+
+    const sec = document.createElement("div");
+    sec.id = "norva-taken-sec";
+    sec.style.cssText = "max-width:960px;margin:20px auto 0";
+    sec.innerHTML = '<h3 style="color:#fff;margin-bottom:12px;font-size:16px">🛠 Принятые заказы (В работе)</h3>' + takenHtml;
+    box.appendChild(sec);
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-item");
+    if(!btn) return;
+    const tab = btn.dataset.tab || "";
+    const txt = btn.textContent || "";
+    if(tab === "profile" || txt.includes("Личный кабинет")){
+      setTimeout(renderExtrasInCabinet, 60);
+    }
+    if(tab === "payments" || txt.includes("История платежей")){
+      e.stopImmediatePropagation();
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
+      const main = document.querySelector("main.main, main, .main") || document.body;
+      main.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); p.style.display = "none"; });
+      let box = document.getElementById("norva-clean-view");
+      if(!box){ box = document.createElement("div"); box.id = "norva-clean-view"; main.appendChild(box); }
+      box.style.display = "block";
+      const me = getUserEmail();
+      const myPays = (appState.payments || []).filter(p => !p.email || p.email.toLowerCase() === me);
+      box.innerHTML = '<div style="max-width:960px;margin:0 auto">' +
+        '<div class="page-head"><h2>💳 История платежей</h2></div>' +
+        (myPays.length ? myPays.map(p =>
+          '<div class="box-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+            '<div><b style="color:#fff">' + escH(p.title) + '</b><div style="color:#94a3b8;font-size:12px;margin-top:4px">' + escH(p.date) + '</div></div>' +
+            '<div style="text-align:right"><b style="color:#a3e635;font-size:15px">' + escH(p.amount) + ' ₽</b><div style="color:#4ade80;font-size:12px;margin-top:4px">● ' + escH(p.status) + '</div></div>' +
+          '</div>'
+        ).join("") : '<div class="box-card" style="color:#94a3b8">Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически.</div>') +
+      '</div>';
+    }
+    }, true);
+  setTimeout(renderExtrasInCabinet, 400);
+  setTimeout(renderExtrasInCabinet, 1200);
+})();
+
+
+
 </script>
 </body>
 </html>
