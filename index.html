@@ -2061,10 +2061,13 @@ setInterval(() => {
         ).join("") : '<div class="box-card" style="color:#94a3b8">Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически.</div>') +
       '</div>';
     }
-    }, true);
-  setTimeout(renderExtrasInCabinet, 400);
-  setTimeout(renderExtrasInCabinet, 1200);
+      }, true);
+  setInterval(() => {
+    const cab = document.getElementById("norva-clean-view");
+    if(cab && cab.style.display !== "none" && cab.textContent.includes("Личный кабинет")) renderExtrasInCabinet();
+  }, 600);
 })();
+
 
 
 
