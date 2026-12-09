@@ -2005,7 +2005,8 @@ setInterval(() => {
   };
 
      function renderExtrasInCabinet(){
-    const box = document.getElementById("norva-clean-view");
+       const box = document.getElementById("norva-clean-view") || document.getElementById("tab-profile");
+
     if(!box || box.querySelector("#norva-taken-sec")) return;
     const me = getUserEmail();
     const takenOrders = (appState.orders || []).filter(o => (o.takenBy || "").toLowerCase() === me && o.orderStatus === "taken");
