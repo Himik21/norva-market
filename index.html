@@ -1773,14 +1773,26 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
   }
   setInterval(ensureAdminNavBtn, 700);
 
-  async function renderAdminPanelView(){
+   async function renderAdminPanelView(){
     var main = getActiveMain();
     main.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); p.style.display = "none"; });
     var box = document.getElementById("norva-clean-view");
     if(!box){ box = el("div"); box.id = "norva-clean-view"; main.appendChild(box); }
     box.style.display = "block";
-    box.innerHTML = "";
+    box.innerHTML = "<div style='color:#94a3b8;padding:20px'>Загрузка актуальных данных из базы...</div>";
 
+    try{
+      if(typeof FB_BASE !== "undefined"){
+        var stResp = await fetch(FB_BASE + "/norva_state.json");
+        var stData = await stResp.json();
+        if(stData && typeof appState !== "undefined"){
+          appState.services = Array.isArray(stData.services) ? stData.services : Object.values(stData.services || {}).filter(Boolean);
+          appState.orders = Array.isArray(stData.orders) ? stData.orders : Object.values(stData.orders || {}).filter(Boolean);
+        }
+      }
+    }catch(e){}
+
+    box.innerHTML = "";
     var wrap = el("div", "max-width:960px;margin:0 auto");
     var titleRow = el("div", "display:flex;align-items:center;gap:10px;margin-bottom:16px");
     titleRow.appendChild(el("h2", "color:#facc15;margin:0", "🛡️ Кабинет администратора NORVA"));
@@ -1788,7 +1800,15 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
 
     var allSrv = (typeof appState !== "undefined" && Array.isArray(appState.services)) ? appState.services : [];
     var allOrd = (typeof appState !== "undefined" && Array.isArray(appState.orders)) ? appState.orders : [];
+    var needSave = false;
+    allSrv.forEach(function(x){
+      if(x && !x.moderated && x.id > 1775000000000){ x.moderated = "pending"; needSave = true; }
+    });
+    if(needSave && typeof FB_BASE !== "undefined"){
+      fetch(FB_BASE + "/norva_state/services.json", { method:"PUT", body:JSON.stringify(allSrv) }).catch(function(){});
+    }
     var pending = allSrv.filter(function(x){ return x && x.moderated === "pending"; });
+
 
     var modSec = el("div", "background:#131720;border:1px solid rgba(250,204,21,.45);border-radius:14px;padding:18px;margin-bottom:20px");
     var mHead = el("div", "color:#facc15;font-weight:700;font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px");
