@@ -93,6 +93,8 @@ button{cursor:pointer}
 
 @media(max-width:900px){.auth-screen{grid-template-columns:1fr;overflow-x:hidden}.auth-right{display:flex !important;order:-1;padding:24px 16px 10px;min-height:auto}.auth-left{padding:20px 18px 32px}.sphere-wrap{width:320px;height:250px;margin-bottom:12px}.sphere-wrap svg{transform:scale(0.74);transform-origin:center}.sphere{width:162px;height:162px}#norvaPromoSlider h2{font-size:26px}#norvaPromoSlider p{font-size:14px !important}}
  .cat-chips button { width: auto !important; flex: 0 0 auto; }
+ .cat-chips .btn-lime { border: 1px solid var(--lime) !important; background: var(--lime) !important; color: #11150c !important; font-weight: 800; }
+
 
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -1962,6 +1964,28 @@ card.prepend(b);
 ensureAdminNavBtn();
 };
 }
+  window.pickCatChip = function(type, cat, btn) {
+    var inp = document.getElementById("filterCat" + type);
+    if (inp) inp.value = cat;
+    if (type === "Services" && typeof pageServices !== "undefined") pageServices = 1;
+    if (type === "Orders" && typeof pageOrders !== "undefined") pageOrders = 1;
+    var box = document.getElementById("chips" + type);
+    if (box) {
+      box.querySelectorAll("button").forEach(function(b) {
+        b.classList.remove("btn-lime");
+        b.classList.add("btn-ghost");
+      });
+    }
+    if (btn) {
+      btn.classList.remove("btn-ghost");
+      btn.classList.add("btn-lime");
+    }
+    if (typeof window.renderFeeds === "function") {
+      window.renderFeeds();
+    } else if (typeof renderFeeds === "function") {
+      renderFeeds();
+    }
+  };
 })();
 
 
