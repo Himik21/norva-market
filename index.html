@@ -1808,11 +1808,14 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     titleRow.appendChild(el("h2", "color:#facc15;margin:0", "🛡️ Кабинет администратора NORVA"));
     wrap.appendChild(titleRow);
 
-    var allSrv = (typeof appState !== "undefined" && Array.isArray(appState.services)) ? appState.services : [];
+       var allSrv = (typeof appState !== "undefined" && Array.isArray(appState.services)) ? appState.services : [];
     var allOrd = (typeof appState !== "undefined" && Array.isArray(appState.orders)) ? appState.orders : [];
 
-    var pending = allSrv.filter(function(x){ return x && x.moderated === "pending"; }).map(function(x){ return Object.assign({}, x, {_t:"services", _lbl:"Услуга"}); })
-      .concat(allOrd.filter(function(x){ return x && x.moderated === "pending"; }).map(function(x){ return Object.assign({}, x, {_t:"orders", _lbl:"Заказ"}); }));
+    var pending = allSrv.filter(function(x){ return x && x.moderated !== "approved"; }).map(function(x){
+      var o = Object.assign({}, x); o._t = "services"; o._lbl = "Услуга"; return o;
+    }).concat(allOrd.filter(function(x){ return x && x.moderated !== "approved"; }).map(function(x){
+      var o = Object.assign({}, x); o._t = "orders"; o._lbl = "Заказ"; return o;
+    }));
 
     var modSec = el("div", "background:#131720;border:1px solid rgba(250,204,21,.45);border-radius:14px;padding:18px;margin-bottom:20px");
     var mHead = el("div", "color:#facc15;font-weight:700;font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px");
@@ -1821,6 +1824,7 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     mHead.appendChild(hg);
     mHead.appendChild(document.createTextNode(" На проверке (" + pending.length + ")"));
     modSec.appendChild(mHead);
+
 
     if(pending.length === 0){
       modSec.appendChild(el("div", "color:#94a3b8;font-size:13px", "Новых объявлений на проверке сейчас нет."));
