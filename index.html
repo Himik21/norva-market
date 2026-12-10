@@ -1980,7 +1980,7 @@ ensureAdminNavBtn();
       renderFeeds();
     }
   };
-  (function() {
+   (function() {
     var box = document.getElementById("norvaPromoSlider");
     if (!box) return;
     var slides = box.querySelectorAll(".n-slide");
@@ -1992,9 +1992,64 @@ ensureAdminNavBtn();
       slides[idx].style.display = "block";
     }, 6000);
   })();
-})();
 
+  (function() {
+    var modal = document.createElement("div");
+    modal.id = "norvaItemPreviewModal";
+    modal.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px";
+    modal.innerHTML = '<div id="norvaItemPreviewBox" style="background:#141814;border:1px solid rgba(184,255,53,.28);border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;color:#f4f5ef;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.65)"></div>';
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", function(e) {
+      if (e.target === modal) modal.style.display = "none";
+    });
+
+    document.addEventListener("click", function(e) {
+      if (e.target.closest("button, a, input, select")) return;
+      var card = e.target.closest(".item-card");
+      if (!card) return;
+      var grid = card.closest("#servicesGrid, #ordersGrid");
+      if (!grid) return;
+
+      var cards = Array.prototype.slice.call(grid.querySelectorAll(".item-card"));
+      var idx = cards.indexOf(card);
+      var type = grid.id === "servicesGrid" ? "services" : "orders";
+
+      var cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders");
+      var catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders");
+      var cV = cityVal ? cityVal.value : "";
+      var kV = catVal ? catVal.value : "";
+
+      var list = (appState[type] || []).filter(function(x) {
+        return (!cV || x.city === cV) && (!kV || x.category === kV);
+      });
+      var curPage = type === "services" ? pageServices : pageOrders;
+      var item = list[(curPage - 1) * PER_PAGE + idx];
+      if (!item) return;
+
+      var unlocked = typeof isUnlocked === "function" && isUnlocked(item);
+      var box = document.getElementById("norvaItemPreviewBox");
+      box.innerHTML =
+        '<button type="button" onclick="document.getElementById(\'norvaItemPreviewModal\').style.display=\'none\'" style="position:sticky;top:0;float:right;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#1e241e;color:#fff;font-size:20px;cursor:pointer;line-height:1">×</button>' +
+        (item.image ? '<img src="' + item.image + '" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-bottom:16px">' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+          '<span class="badge">' + (item.city || "Удалённо") + '</span>' +
+          '<span class="mono" style="align-self:center">' + (item.category || "") + '</span>' +
+        '</div>' +
+        '<h2 style="font-size:22px;line-height:1.3;margin:0 0 14px;color:#fff">' + (item.title || "") + '</h2>' +
+        '<div style="font-size:16px;line-height:1.65;color:#dbe3d6;white-space:pre-wrap;margin-bottom:20px">' + (item.desc || "") + '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)">' +
+          '<span class="item-price" style="font-size:20px">' + (item.price ? item.price + " ₽" : "Договорная") + '</span>' +
+          (unlocked
+            ? '<div class="contact-box">' + item.contact + '</div>'
+            : '<button class="btn-main" style="width:auto;padding:12px 18px;font-size:14px" onclick="document.getElementById(\'norvaItemPreviewModal\').style.display=\'none\';openPayModal(\'' + type + '\',\'' + item.id + '\')">Открыть контакт • 150 ₽</button>') +
+        '</div>';
+      modal.style.display = "flex";
+    });
+  })();
+})();
 
 </script>
 </body>
 </html>
+
