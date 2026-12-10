@@ -1743,10 +1743,65 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     if(typeof renderFeeds === "function") renderFeeds();
   };
 
+    var st = document.createElement("style");
+  st.textContent = "@keyframes norvaSpin{0%{transform:rotate(0deg)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}} .norva-hg{display:inline-block;animation:norvaSpin 2.2s infinite ease-in-out}";
+  document.head.appendChild(st);
+
+  function renderAdminModQueue(){
+    var admPanel = document.getElementById("tab-admin");
+    if(!admPanel) return;
+    var oldQ = document.getElementById("norva-admin-mod-box");
+    var allSrv = (typeof appState !== "undefined" && Array.isArray(appState.services)) ? appState.services : [];
+    var pending = allSrv.filter(function(x){ return x && x.moderated === "pending"; });
+
+    if(pending.length === 0){
+      if(oldQ) oldQ.remove();
+      return;
+    }
+
+    if(!oldQ){
+      oldQ = el("div", "background:#131720;border:1px solid rgba(250,204,21,.45);border-radius:14px;padding:18px;margin-bottom:20px");
+      oldQ.id = "norva-admin-mod-box";
+      admPanel.prepend(oldQ);
+    }
+    oldQ.innerHTML = "";
+    var head = el("div", "color:#facc15;font-weight:700;font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px");
+    var hg = el("span", "", "⏳");
+    hg.className = "norva-hg";
+    head.appendChild(hg);
+    head.appendChild(document.createTextNode(" Объявления на проверке (" + pending.length + ")"));
+    oldQ.appendChild(head);
+
+    pending.forEach(function(item){
+      var card = el("div", "background:#0d1017;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:10px");
+      card.appendChild(el("div", "color:#fff;font-weight:700;font-size:15px", (item.title || "Без названия") + " · " + (item.price ? item.price + " ₽" : "Договорная")));
+      card.appendChild(el("div", "color:#94a3b8;font-size:13px;margin:4px 0", "Город: " + (item.city || "—") + " · Автор: " + (item.seller || item.authorEmail || "—")));
+      card.appendChild(el("div", "color:#b0b8c5;font-size:13px;margin-bottom:6px", item.desc || ""));
+      card.appendChild(el("div", "color:#a3e635;font-size:13px;font-weight:700;margin-bottom:10px", "📞 Контакт для проверки: " + (item.contact || "не указан")));
+
+      var row = el("div", "display:flex;gap:8px");
+      var okB = el("button", "flex:1;padding:10px;border-radius:8px;border:none;background:#a3e635;color:#0b0e14;font-weight:700;cursor:pointer", "✓ Подтвердить и опубликовать");
+      okB.onclick = async function(){
+        await window.norvaApproveAd(item.id);
+        renderAdminModQueue();
+      };
+      var delB = el("button", "padding:10px 14px;border-radius:8px;border:1px solid #5a2828;background:transparent;color:#ff6b6b;cursor:pointer", "🗑️ Удалить");
+      delB.onclick = async function(){
+        if(confirm("Отклонить и удалить объявление?")){
+          await window.norvaDeleteAd("services", item.id);
+          renderAdminModQueue();
+        }
+      };
+      row.appendChild(okB);
+      row.appendChild(delB);
+      card.appendChild(row);
+      oldQ.appendChild(card);
+    });
+  }
+
   if(typeof renderFeeds === "function"){
     var origRenderFeeds = renderFeeds;
     window.renderFeeds = function(){
-      var isAdm = (typeof isAdmin === "function" && isAdmin()) || !!document.querySelector(".admin-bar") || sessionStorage.getItem("norva_admin") === "1";
       var allSrv = (typeof appState !== "undefined" && Array.isArray(appState.services)) ? appState.services : [];
       var changed = false;
       allSrv.forEach(function(x){
@@ -1756,66 +1811,28 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
         fetch(FB_BASE + "/norva_state/services.json", { method:"PUT", body:JSON.stringify(allSrv) }).catch(function(){});
       }
 
-      var saved = allSrv.slice();
-      if(!isAdm && typeof appState !== "undefined"){
-        appState.services = saved.filter(function(x){ return x && x.moderated !== "pending"; });
-      }
+      var approvedOnly = allSrv.filter(function(x){ return x && x.moderated !== "pending"; });
+      if(typeof appState !== "undefined") appState.services = approvedOnly;
       origRenderFeeds();
-      if(!isAdm && typeof appState !== "undefined"){
-        appState.services = saved;
-      }
+      if(typeof appState !== "undefined") appState.services = allSrv;
 
-      var visible = isAdm ? saved : saved.filter(function(x){ return x && x.moderated !== "pending"; });
       var grid = document.getElementById("servicesGrid");
       if(grid){
         var cards = grid.querySelectorAll(".item-card");
-        visible.forEach(function(item, idx){
+        approvedOnly.forEach(function(item, idx){
           var card = cards[idx];
-          if(!card || !item) return;
-
-          if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
+          if(card && item && item.moderated === "approved" && !card.querySelector(".verified-badge")){
             var b = el("div", "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px", "✓ Проверенный специалист");
             b.className = "verified-badge";
             card.prepend(b);
           }
-
-          if(isAdm){
-            if(item.moderated === "pending" && !card.querySelector(".pending-badge")){
-              var p = el("div", "display:inline-block;background:rgba(250,204,21,.15);color:#facc15;border:1px solid rgba(250,204,21,.45);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px", "⏳ На проверке");
-              p.className = "pending-badge";
-              card.prepend(p);
-            }
-            if(item.contact && !card.querySelector(".adm-contact-box")){
-              var cb = el("div", "background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);color:#a3e635;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;margin:8px 0", "📞 Контакт (Админ): " + item.contact);
-              cb.className = "adm-contact-box";
-              card.appendChild(cb);
-            }
-            if(item.moderated === "pending" && !card.querySelector(".adm-approve-wide")){
-              var apBtn = el("button", "width:100%;margin-top:8px;padding:9px;border-radius:8px;border:none;background:#a3e635;color:#0b0e14;font-weight:700;cursor:pointer", "✓ Подтвердить и опубликовать");
-              apBtn.className = "adm-approve-wide";
-              apBtn.onclick = function(){ window.norvaApproveAd(item.id); };
-              card.appendChild(apBtn);
-            }
-          }
         });
       }
-
-      var ordGrid = document.getElementById("ordersGrid");
-      if(ordGrid && isAdm){
-        var ordList = (typeof appState !== "undefined" && Array.isArray(appState.orders)) ? appState.orders : [];
-        var oCards = ordGrid.querySelectorAll(".item-card");
-        ordList.forEach(function(item, idx){
-          var card = oCards[idx];
-          if(card && item && item.contact && !card.querySelector(".adm-contact-box")){
-            var cb = el("div", "background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);color:#a3e635;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;margin:8px 0", "📞 Контакт (Админ): " + item.contact);
-            cb.className = "adm-contact-box";
-            card.appendChild(cb);
-          }
-        });
-      }
+      renderAdminModQueue();
     };
   }
 })();
+
 </script>
 </body>
 </html>
