@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import nodemailer from "nodemailer";
 
 const rateMap = new Map();
 const MAX_ATTEMPTS = 5;
@@ -27,7 +28,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const secret = process.env.AUTH_SECRET || "norva_fallback_secret_2026";
-  const privateKey = process.env.EMAILJS_PRIVATE_KEY;
+  const mailPass = process.env.MAILRU_PASS;
   const { action, email, code, token } = req.body || {};
   const cleanEmail = String(email || "").trim().toLowerCase();
 
@@ -66,24 +67,31 @@ export default async function handler(req, res) {
     const exp = now + CODE_TTL_MS;
     const timeStr = new Date(exp + 8 * 3600 * 1000).toISOString().slice(11, 16);
 
-       const emailRes = await fetch("https://api.emailjs." + "com/api/v1.0/email/send", {
-
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        service_id: "service_tve1hgn",
-        template_id: "template_wvracay",
-        user_id: "cv5yI1ZkPrDs72XT5",
-        accessToken: privateKey,
-        template_params: {
-          email: cleanEmail,
-          passcode: generatedCode,
-          time: timeStr
+    try {
+      const transporter = nodemailer.createTransport({
+        host: "smtp.mail.ru",
+        port: 465,
+        secure: true,
+        auth: {
+          user: "norva.market@mail.ru",
+          pass: mailPass
         }
-      })
-    });
+      });
 
-    if (!emailRes.ok) {
+      await transporter.sendMail({
+        from: '"NØRVA" <norva.market@mail.ru>',
+        to: cleanEmail,
+        subject: `Код входа в NØRVA: ${generatedCode}`,
+        html: `
+          <div style="font-family:sans-serif;max-width:460px;margin:0 auto;padding:24px;background:#111411;color:#f4f5ef;border-radius:16px">
+            <h2 style="margin:0 0 12px;color:#b8ff35">NØRVA.</h2>
+            <p style="font-size:14px;color:#cbd5e1">Ваш одноразовый код для входа на платформу:</p>
+            <div style="font-size:32px;font-weight:800;letter-spacing:6px;padding:16px;background:#182310;border:1px solid #3a4f24;border-radius:12px;text-align:center;color:#b8ff35;margin:16px 0">${generatedCode}</div>
+            <p style="font-size:12px;color:#9ba397">Код действителен 10 минут (до ${timeStr}). Если вы не запрашивали код, просто проигнорируйте это письмо.</p>
+          </div>
+        `
+      });
+    } catch (e) {
       return res.status(502).json({ error: "Не удалось отправить письмо. Попробуйте позже." });
     }
 
