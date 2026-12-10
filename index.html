@@ -1472,745 +1472,234 @@ loadState().then(() => checkSession());
 function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
 
 (function(){
-  const RULES_HTML = `
-    <div style="max-width:860px;margin:0 auto">
-      <div class="page-head"><h2>⚠️ Правила сервиса NORVA</h2></div>
-      <div class="box-card" style="line-height:1.7;color:var(--text)">
-        <h3 style="color:var(--lime);margin-bottom:8px">1. Общие положения</h3>
-        <p style="margin-bottom:14px">Платформа NORVA (norva-market.ru) предоставляет информационную площадку для размещения объявлений об услугах и заказах. Исполнитель (Самозанятый Иванов Вячеслав Геннадьевич, ИНН 381205643162) не является стороной сделок между пользователями.</p>
-        <h3 style="color:var(--lime);margin-bottom:8px">2. Требования к объявлениям</h3>
-        <p style="margin-bottom:14px">Запрещено размещать недостоверную информацию, спам, дублирующие объявления с целью накрутки, а также предложения, нарушающие законодательство РФ.</p>
-        <h3 style="color:var(--lime);margin-bottom:8px">3. Оплата доступа и расчёты</h3>
-        <p style="margin-bottom:14px">Оплата на сервисе (150 ₽ через ЮKassa) производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за работы или услуги стороны производят напрямую между собой без комиссии платформы.</p>
-        <h3 style="color:var(--lime);margin-bottom:8px">4. Ответственность и модерация</h3>
-        <p>Пользователь несёт полную ответственность за достоверность указанных контактов и содержание объявления. Администрация вправе удалить объявление при поступлении жалоб или нарушении правил.</p>
-      </div>
-    </div>`;
-
   function getActiveMain(){
-    const mains = Array.from(document.querySelectorAll("main.main, main, .main"));
-    return mains.find(m => m.offsetParent !== null) || mains[mains.length - 1] || document.body;
+    var mains = Array.from(document.querySelectorAll("main.main, main, .main"));
+    return mains.find(function(m){ return m.offsetParent !== null; }) || mains[mains.length - 1] || document.body;
+  }
+
+  function getUserEmail(){
+    var u = JSON.parse(localStorage.getItem("norva_user") || "{}");
+    return ((window.currentUser && currentUser.email) || u.email || "").trim().toLowerCase();
+  }
+
+  function el(tag, css, text){
+    var d = document.createElement(tag);
+    if(css) d.style.cssText = css;
+    if(text != null) d.textContent = text;
+    return d;
+  }
+
+  function renderRulesView(){
+    var main = getActiveMain();
+    main.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); p.style.display = "none"; });
+    var box = document.getElementById("norva-clean-view");
+    if(!box){ box = el("div"); box.id = "norva-clean-view"; main.appendChild(box); }
+    box.style.display = "block";
+    box.innerHTML = "";
+
+    var wrap = el("div", "max-width:860px;margin:0 auto");
+    wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "⚠️ Правила сервиса NORVA"));
+    var card = el("div", "background:#131720;border:1px solid #2b3245;border-radius:14px;padding:20px;line-height:1.7;color:#e2e8f0");
+    var items = [
+      ["1. Общие положения", "Платформа NORVA (norva-market.ru) предоставляет информационную площадку для размещения объявлений об услугах и заказах. Исполнитель (Самозанятый Иванов Вячеслав Геннадьевич, ИНН 381205643162) не является стороной сделок между пользователями."],
+      ["2. Требования к объявлениям", "Запрещено размещать недостоверную информацию, спам, дублирующие объявления, а также предложения, нарушающие законодательство РФ."],
+      ["3. Оплата доступа и расчёты", "Оплата на сервисе (150 ₽ через ЮKassa) производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за работы стороны производят напрямую без комиссии платформы."],
+      ["4. Ответственность и модерация", "Пользователь несёт полную ответственность за достоверность указанных контактов. Администрация вправе удалить объявление при поступлении жалоб или нарушении правил."]
+    ];
+    items.forEach(function(it){
+      card.appendChild(el("h3", "color:#b8ff3b;margin:10px 0 6px", it[0]));
+      card.appendChild(el("p", "margin:0 0 12px", it[1]));
+    });
+    wrap.appendChild(card);
+    box.appendChild(wrap);
   }
 
   function renderCleanCabinet(){
-    const main = getActiveMain();
-    main.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); p.style.display = "none"; });
-    let box = document.getElementById("norva-clean-view");
-    if(!box){
-      box = document.createElement("div");
-      box.id = "norva-clean-view";
-      main.appendChild(box);
-    }
+    var main = getActiveMain();
+    main.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); p.style.display = "none"; });
+    var box = document.getElementById("norva-clean-view");
+    if(!box){ box = el("div"); box.id = "norva-clean-view"; main.appendChild(box); }
     box.style.display = "block";
-    const email = ((window.currentUser && currentUser.email) || (JSON.parse(localStorage.getItem("norva_user") || "{}").email) || (document.querySelector(".sidebar")?.textContent.match(/[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+/)?.[0]) || "").trim().toLowerCase();
+    box.innerHTML = "";
 
-       const uObj = JSON.parse(localStorage.getItem("norva_user") || "{}");
-    const uname = ((window.currentUser && currentUser.name) || uObj.name || "").trim().toLowerCase();
-    const myLocalIds = JSON.parse(localStorage.getItem("norva_my_ad_ids") || "[]").map(String);
-        let allServices = (typeof appState !== "undefined" && appState.services) || [];
-    let allOrders = (typeof appState !== "undefined" && appState.orders) || [];
-    if(allServices.length === 0 && allOrders.length === 0 && typeof FB_BASE !== "undefined"){
-      fetch(`${FB_BASE}/norva_state.json`).then(r => r.json()).then(st => {
-        if(st && typeof appState !== "undefined"){
-          appState.services = st.services || [];
-          appState.orders = st.orders || [];
-          renderCleanCabinet();
-        }
-      }).catch(()=>{});
+    var email = getUserEmail();
+    var uObj = JSON.parse(localStorage.getItem("norva_user") || "{}");
+    var uname = ((window.currentUser && currentUser.name) || uObj.name || "").trim().toLowerCase();
+    var myLocalIds = JSON.parse(localStorage.getItem("norva_my_ad_ids") || "[]").map(String);
+    var allServices = (typeof appState !== "undefined" && appState.services) || [];
+    var allOrders = (typeof appState !== "undefined" && appState.orders) || [];
+
+    function isMyAd(x){
+      if(!x) return false;
+      if(myLocalIds.indexOf(String(x.id)) !== -1) return true;
+      var e = (x.authorEmail || x.email || "").toLowerCase();
+      if(email && e === email) return true;
+      var authorStr = (x.seller || x.author || "").toLowerCase();
+      if(uname && authorStr && authorStr.indexOf(uname) !== -1) return true;
+      if((x.contact || "").replace(/\D/g, "").indexOf("9648001521") !== -1) return true;
+      return false;
     }
 
-    const isMyAd = (x) => {
-      if(!x) return false;
-      if(myLocalIds.includes(String(x.id))) return true;
-      const e = (x.authorEmail || x.email || "").toLowerCase();
-      if(email && e === email) return true;
-      const authorStr = (x.seller || x.author || "").toLowerCase();
-      if(uname && authorStr && authorStr.includes(uname)) return true;
-      const contactStr = (x.contact || "").replace(/\D/g, "");
-      if(contactStr.includes("9648001521")) return true;
-      return false;
-    };
-    const mine = [
-      ...allServices.filter(isMyAd).map(x => ({...x, _t:"services", _label:"Услуга"})),
-      ...allOrders.filter(isMyAd).map(x => ({...x, _t:"orders", _label:"Заказ"}))
-    ];
+    var mine = allServices.filter(isMyAd).map(function(x){ return Object.assign({}, x, {_t:"services", _label:"Услуга"}); })
+      .concat(allOrders.filter(isMyAd).map(function(x){ return Object.assign({}, x, {_t:"orders", _label:"Заказ"}); }));
 
-        box.innerHTML = `
-      <div style="max-width:960px;margin:0 auto">
-        <div class="page-head"><h2>👤 Личный кабинет</h2></div>
-        <div class="box-card" style="margin-bottom:18px">Ваш аккаунт: <b>${email || "Авторизован"}</b> · Активных объявлений: <b>${mine.length}</b></div>
-        ${mine.length === 0 ? '<div class="box-card" style="color:#9aa3b2">У вас пока нет размещённых объявлений. Нажмите «+ Разместить объявление», чтобы добавить первое.</div>' : mine.map(m => {
-          const pic = m.photo || m.img || m.image || "";
-          return `
-          <div class="box-card" style="margin-bottom:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
-              <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:240px">
-                ${pic ? `<img src="${pic}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #2b3245;flex-shrink:0">` : ""}
-                <div>
-                  <div style="font-size:12px;color:#b8ff3b;font-weight:700">${m._label} · ${m.city || "Россия"}</div>
-                  <div style="font-size:18px;font-weight:700;margin:4px 0">${m.title || "Без названия"}</div>
-                  <div style="color:#b0b8c5;font-size:14px;margin-bottom:6px">${m.desc || ""}</div>
-                  <div style="color:#9aa3b2;font-size:13px">Цена: <b>${m.price ? m.price + " ₽" : "Договорная"}</b> · Контакт: <b>${m.contact || "—"}</b></div>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px">
-                <button class="btn-ghost" style="color:#b8ff3b;border-color:#3a5214" data-edit-ad="1" data-edit-type="${m._t}" data-edit-id="${m.id}"
->✏️ Редактировать</button>
-                             <button class="btn-ghost" style="color:#ff6b6b;border-color:#5a2828" data-del-ad="1" data-del-type="${m._t}" data-del-id="${m.id}">🗑️ Удалить</button>
+    var wrap = el("div", "max-width:960px;margin:0 auto");
+    wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "👤 Личный кабинет"));
+    wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:16px;color:#e2e8f0", "Ваш аккаунт: " + (email || "Авторизован") + " · Активных объявлений: " + mine.length));
 
-              </div>
-            </div>
-          </div>`;
-        }).join("")}
-      </div>`;
+    if(mine.length === 0){
+      wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#9aa3b2", "У вас пока нет размещённых объявлений. Нажмите «+ Разместить объявление», чтобы добавить первое."));
+    } else {
+      mine.forEach(function(m){
+        var card = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap");
+        var info = el("div", "flex:1;min-width:220px");
+        info.appendChild(el("div", "font-size:12px;color:#b8ff3b;font-weight:700", m._label + " · " + (m.city || "Россия")));
+        info.appendChild(el("div", "font-size:17px;font-weight:700;color:#fff;margin:4px 0", m.title || "Без названия"));
+        info.appendChild(el("div", "color:#b0b8c5;font-size:14px;margin-bottom:6px", m.desc || ""));
+        info.appendChild(el("div", "color:#9aa3b2;font-size:13px", "Цена: " + (m.price ? m.price + " ₽" : "Договорная") + " · Контакт: " + (m.contact || "—")));
+        card.appendChild(info);
+
+        var btns = el("div", "display:flex;gap:8px");
+        var editB = el("button", "padding:8px 12px;border-radius:8px;border:1px solid #3a5214;background:transparent;color:#b8ff3b;cursor:pointer", "✏️ Редактировать");
+        editB.onclick = function(){ window.norvaEditAd(m._t, m.id); };
+        var delB = el("button", "padding:8px 12px;border-radius:8px;border:1px solid #5a2828;background:transparent;color:#ff6b6b;cursor:pointer", "🗑️ Удалить");
+        delB.onclick = function(){ if(confirm("Удалить это объявление с сайта?")) window.norvaDeleteAd(m._t, m.id); };
+        btns.appendChild(editB);
+        btns.appendChild(delB);
+        card.appendChild(btns);
+        wrap.appendChild(card);
+      });
+    }
+
+    wrap.appendChild(el("h3", "color:#fff;margin:20px 0 12px;font-size:16px", "🛠 Принятые заказы (В работе)"));
+    var taken = allOrders.filter(function(o){ return o && o.takenBy && email && o.takenBy.toLowerCase() === email; });
+    if(taken.length === 0){
+      wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;color:#94a3b8;font-size:13px", "У вас пока нет принятых в работу заказов."));
+    } else {
+      taken.forEach(function(o){
+        var tc = el("div", "background:#131720;border:1px solid #2b3245;border-left:3px solid #a3e635;border-radius:12px;padding:14px;margin-bottom:10px");
+        tc.appendChild(el("div", "color:#fff;font-weight:700", o.title || ""));
+        tc.appendChild(el("div", "color:#94a3b8;font-size:12px;margin-top:4px", "Город: " + (o.city || "") + " · Контакт: " + (o.contact || "Открыт")));
+        wrap.appendChild(tc);
+      });
+    }
+    box.appendChild(wrap);
+  }
+  function renderPaymentsView(){
+    var main = getActiveMain();
+    main.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); p.style.display = "none"; });
+    var box = document.getElementById("norva-clean-view");
+    if(!box){ box = el("div"); box.id = "norva-clean-view"; main.appendChild(box); }
+    box.style.display = "block";
+    box.innerHTML = "";
+
+    var wrap = el("div", "max-width:960px;margin:0 auto");
+    wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "💳 История платежей"));
+    var me = getUserEmail();
+    var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return !p.email || p.email.toLowerCase() === me; });
+    if(myPays.length === 0){
+      wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически."));
+    } else {
+      myPays.forEach(function(p){
+        var row = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center");
+        row.appendChild(el("div", "color:#fff;font-weight:700", (p.title || "") + " (" + (p.date || "") + ")"));
+        row.appendChild(el("div", "color:#a3e635;font-weight:700", (p.amount || 150) + " ₽ · " + (p.status || "Оплачено")));
+        wrap.appendChild(row);
+      });
+    }
+    box.appendChild(wrap);
   }
 
-   window.norvaEditAd = function(type, id){
-        const list = (typeof appState !== "undefined" && appState[type]) || (window._norvaCache && window._norvaCache[type]) || [];
-
-
-    const item = list.find(x => String(x.id) === String(id));
+  window.norvaEditAd = function(type, id){
+    var list = (typeof appState !== "undefined" && appState[type]) || [];
+    var item = list.find(function(x){ return String(x.id) === String(id); });
     if(!item) return;
-    const old = document.getElementById("norva-edit-modal");
+    var old = document.getElementById("norva-edit-modal");
     if(old) old.remove();
-    const modal = document.createElement("div");
+    var modal = el("div", "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px");
     modal.id = "norva-edit-modal";
-    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
-    modal.innerHTML = `
-      <div style="background:#131720;border:1px solid #2b3245;border-radius:16px;max-width:520px;width:100%;padding:22px;color:#fff">
-        <h3 style="margin:0 0 14px;color:#b8ff3b">✏️ Редактировать объявление</h3>
-        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Заголовок</label>
-        <input id="ne-title" value="${(item.title || "").replace(/"/g, "&quot;")}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px">
-        <div style="display:flex;gap:10px;margin-bottom:10px">
-          <div style="flex:1">
-            <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Цена (₽)</label>
-            <input id="ne-price" type="number" value="${item.price || 0}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff">
-          </div>
-          <div style="flex:1">
-            <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Город</label>
-            <input id="ne-city" value="${(item.city || "").replace(/"/g, "&quot;")}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff">
-          </div>
-        </div>
-        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Описание</label>
-        <textarea id="ne-desc" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px">${item.desc || ""}</textarea>
-        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Контакты для связи</label>
-        <input id="ne-contact" value="${(item.contact || "").replace(/"/g, "&quot;")}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px">
-        <label style="display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px">Обновить фото (необязательно)</label>
-        <input id="ne-photo" type="file" accept="image/*" style="width:100%;font-size:13px;color:#9aa3b2;margin-bottom:16px">
-        <div style="display:flex;gap:10px">
-          <button id="ne-save" style="flex:1;padding:11px;border-radius:10px;border:none;font-weight:700;background:#b8ff3b;color:#0b0e14;cursor:pointer">Сохранить изменения ✓</button>
-          <button id="ne-cancel" style="padding:11px 16px;border-radius:10px;border:1px solid #2b3245;background:transparent;color:#9aa3b2;cursor:pointer">Отмена</button>
-        </div>
-      </div>`;
-    document.body.appendChild(modal);
-    document.getElementById("ne-cancel").onclick = () => modal.remove();
-    document.getElementById("ne-save").onclick = async function(){
-      const btn = this;
-      btn.textContent = "Сохранение...";
-      btn.disabled = true;
-      item.title = document.getElementById("ne-title").value.trim() || item.title;
-      item.price = Number(document.getElementById("ne-price").value) || 0;
-      item.city = document.getElementById("ne-city").value.trim() || item.city;
-      item.desc = document.getElementById("ne-desc").value.trim();
-      item.contact = document.getElementById("ne-contact").value.trim();
-      const fileInput = document.getElementById("ne-photo");
-      if(fileInput.files && fileInput.files[0]){
-        const base64 = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(fileInput.files[0]);
-        });
-             item.photo = base64;
-      item.img = base64;
-      item.image = base64;
-      item.cover = base64;
-      if(Array.isArray(item.images)) item.images[0] = base64;
+    var card = el("div", "background:#131720;border:1px solid #2b3245;border-radius:16px;max-width:520px;width:100%;padding:22px;color:#fff");
+    card.appendChild(el("h3", "margin:0 0 14px;color:#b8ff3b", "✏️ Редактировать объявление"));
 
-      }
-      const fbUrl = (typeof FB_BASE !== "undefined" ? FB_BASE : "https://firebasedatabase.app");
-      try{ await fetch(`${fbUrl}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(list) }); }catch(e){}
+    var inpCss = "width:100%;padding:10px;border-radius:8px;border:1px solid #2b3245;background:#0d1017;color:#fff;margin-bottom:10px";
+    var inTitle = el("input", inpCss); inTitle.value = item.title || "";
+    var inPrice = el("input", inpCss); inPrice.type = "number"; inPrice.value = item.price || 0;
+    var inCity = el("input", inpCss); inCity.value = item.city || "";
+    var inDesc = el("textarea", inpCss); inDesc.rows = 3; inDesc.value = item.desc || "";
+    var inContact = el("input", inpCss); inContact.value = item.contact || "";
+    card.appendChild(inTitle); card.appendChild(inPrice); card.appendChild(inCity); card.appendChild(inDesc); card.appendChild(inContact);
+
+    var row = el("div", "display:flex;gap:10px;margin-top:6px");
+    var saveB = el("button", "flex:1;padding:11px;border-radius:10px;border:none;font-weight:700;background:#b8ff3b;color:#0b0e14;cursor:pointer", "Сохранить ✓");
+    var cancelB = el("button", "padding:11px 16px;border-radius:10px;border:1px solid #2b3245;background:transparent;color:#9aa3b2;cursor:pointer", "Отмена");
+    cancelB.onclick = function(){ modal.remove(); };
+    saveB.onclick = async function(){
+      item.title = inTitle.value.trim() || item.title;
+      item.price = Number(inPrice.value) || 0;
+      item.city = inCity.value.trim() || item.city;
+      item.desc = inDesc.value.trim();
+      item.contact = inContact.value.trim();
+      try{ await fetch(FB_BASE + "/norva_state/" + type + ".json", { method:"PUT", body:JSON.stringify(list) }); }catch(e){}
       modal.remove();
       if(typeof renderFeeds === "function") renderFeeds();
       renderCleanCabinet();
     };
-  };
-
-    window.norvaDeleteAd = async function(type, id){
-    const fbUrl = (typeof FB_BASE !== "undefined" ? FB_BASE : "https://firebasedatabase.app");
-    let list = (typeof appState !== "undefined" && Array.isArray(appState[type])) ? appState[type] : ((window._norvaCache && window._norvaCache[type]) || []);
-    const nextList = list.filter(x => String(x.id) !== String(id));
-    if(typeof appState !== "undefined") appState[type] = nextList;
-    if(window._norvaCache) window._norvaCache[type] = nextList;
-    try{ await fetch(`${fbUrl}/norva_state/${type}.json`, { method:"PUT", body:JSON.stringify(nextList) }); }catch(e){}
-    if(typeof renderFeeds === "function") renderFeeds();
-    renderCleanCabinet();
-  };
-
-   window.norvaReportAd = async function(type, id){
-    const reason = prompt("Укажите причину жалобы (например: мошенничество, неверные контакты, спам):");
-    if(!reason || !reason.trim()) return;
-    const fbUrl = (typeof FB_BASE !== "undefined" ? FB_BASE : "https://firebasedatabase.app");
-    const list = (typeof appState !== "undefined" && Array.isArray(appState[type])) ? appState[type] : ((window._norvaCache && window._norvaCache[type]) || []);
-    const item = list.find(x => String(x.id) === String(id)) || {};
-    const report = {
-      id: Date.now(),
-      type: type,
-      adId: id,
-      adTitle: item.title || item.name || "Без названия",
-      adAuthor: item.email || item.author || "",
-      from: (typeof currentUser !== "undefined" && currentUser && currentUser.email) ? currentUser.email : "Гость",
-      reason: reason.trim(),
-      date: new Date().toLocaleString("ru-RU")
-    };
-    try{
-      await fetch(`${fbUrl}/norva_state/reports.json`, { method:"POST", body:JSON.stringify(report) });
-      alert("Жалоба отправлена модератору. Спасибо, что помогаете делать площадку безопаснее!");
-    }catch(e){
-      alert("Не удалось отправить жалобу. Попробуйте позже.");
-    }
-  };
-  
-
-  function showRulesFirstTime(){
-    if(localStorage.getItem("norva_rules_accepted") === "1") return;
-    if(document.getElementById("norva-rules-modal")) return;
-    const modal = document.createElement("div");
-    modal.id = "norva-rules-modal";
-    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
-    modal.innerHTML = `
-      <div style="background:#131720;border:1px solid #2b3245;border-radius:16px;max-width:620px;width:100%;padding:22px;color:#fff">
-        <h3 style="margin:0 0 10px;color:#b8ff3b">⚠️ Ознакомьтесь с правилами сервиса</h3>
-        <div id="norva-rules-scroll" style="max-height:260px;overflow-y:auto;padding:12px;background:#0d1017;border:1px solid #222838;border-radius:10px;font-size:14px;line-height:1.6;margin-bottom:14px">
-          <p><b>1. Общие положения:</b> Платформа NORVA является информационной площадкой. Администрация не является стороной сделок между пользователями.</p>
-          <p><b>2. Требования к объявлениям:</b> Запрещены недостоверные сведения, спам, дубли объявлений и услуги, нарушающие законодательство РФ.</p>
-          <p><b>3. Оплата и расчёты:</b> Оплачивается только доступ к контактам автора (150 ₽). Расчёты за услуги проводятся напрямую между сторонами без комиссии.</p>
-          <p><b>4. Ответственность:</b> Автор несёт полную ответственность за содержание объявления и актуальность контактов. При нарушении правил объявление удаляется без возврата средств.</p>
-          <p style="color:#9aa3b2;margin-top:10px">Прокрутите текст до конца, чтобы активировать кнопку подтверждения.</p>
-        </div>
-        <button id="norva-rules-ok" disabled style="width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;background:#2a3142;color:#7a8499;cursor:not-allowed">Прокрутите правила до конца ↓</button>
-      </div>`;
+    row.appendChild(saveB); row.appendChild(cancelB);
+    card.appendChild(row);
+    modal.appendChild(card);
     document.body.appendChild(modal);
-    const scr = document.getElementById("norva-rules-scroll");
-    const okBtn = document.getElementById("norva-rules-ok");
-    scr.addEventListener("scroll", function(){
-      if(scr.scrollTop + scr.clientHeight >= scr.scrollHeight - 10){
-        okBtn.disabled = false;
-        okBtn.style.background = "#b8ff3b";
-        okBtn.style.color = "#0b0e14";
-        okBtn.style.cursor = "pointer";
-        okBtn.textContent = "Ознакомлен и принимаю правила ✓";
+  };
+
+  window.adminDeleteItem = window.norvaDeleteAd = async function(type, id){
+    var raw = (typeof appState !== "undefined" && appState[type]) || [];
+    var arr = Array.isArray(raw) ? raw : Object.values(raw || {});
+    var nextList = arr.filter(function(x){ return x && String(x.id) !== String(id); });
+    if(typeof appState !== "undefined") appState[type] = nextList;
+    try{
+      await fetch(FB_BASE + "/norva_state/" + type + ".json", { method:"PUT", body:JSON.stringify(nextList) });
+      var rRep = await fetch(FB_BASE + "/norva_state/reports.json");
+      var reps = (await rRep.json()) || {};
+      for(var k in reps){
+        if(reps[k] && String(reps[k].adId) === String(id)){
+          await fetch(FB_BASE + "/norva_state/reports/" + k + ".json", { method:"DELETE" });
+        }
       }
-    });
-    okBtn.onclick = function(){
-      localStorage.setItem("norva_rules_accepted", "1");
-      modal.remove();
-    };
-  }
+    }catch(e){}
+    if(typeof renderFeeds === "function") renderFeeds();
+    var cv = document.getElementById("norva-clean-view");
+    if(cv && cv.style.display === "block") renderCleanCabinet();
+  };
 
-   document.addEventListener("click", function(e){
-    const editBtn = e.target && e.target.closest && e.target.closest("[data-edit-ad]");
-    if(editBtn){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      window.norvaEditAd(editBtn.dataset.editType, editBtn.dataset.editId);
-      return;
-    }
-
-    const delBtn = e.target && e.target.closest && e.target.closest("[data-del-ad]");
-    if(delBtn){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if(confirm("Удалить это объявление с сайта?")){
-        window.norvaDeleteAd(delBtn.dataset.delType, delBtn.dataset.delId);
-      }
-      return;
-    }
-
-
-    const btn = e.target && e.target.closest && e.target.closest(".nav-item");
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest(".nav-item");
     if(!btn) return;
-    const txt = btn.textContent || "";
-    const tab = btn.dataset.tab || "";
-    const oldBox = document.getElementById("norva-clean-view");
+    e.preventDefault();
+    e.stopImmediatePropagation();
 
-    if(tab === "rules" || txt.includes("Правила сервиса")){
-      e.stopImmediatePropagation();
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
-      const main = getActiveMain();
-      main.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); p.style.display = "none"; });
-      let box = document.getElementById("norva-clean-view");
-      if(!box){ box = document.createElement("div"); box.id = "norva-clean-view"; main.appendChild(box); }
-      box.style.display = "block";
-      box.innerHTML = RULES_HTML;
-      if(window.innerWidth < 900) box.scrollIntoView({behavior:"smooth", block:"start"});
-      return;
-    }
+    var shells = document.querySelectorAll("#appShell");
+    if(shells.length > 1) shells[0].remove();
 
-    if(tab === "profile" || txt.includes("Личный кабинет")){
-      e.stopImmediatePropagation();
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
-      renderCleanCabinet();
-      const box = document.getElementById("norva-clean-view");
-      if(box && window.innerWidth < 900) box.scrollIntoView({behavior:"smooth", block:"start"});
-      return;
-    }
+    var main = getActiveMain();
+    var tab = btn.dataset.tab || "";
+    var txt = btn.textContent || "";
+    document.querySelectorAll(".nav-item").forEach(function(b){ b.classList.toggle("active", b === btn); });
 
-    if(oldBox) oldBox.style.display = "none";
-    if(tab === "create" || txt.includes("Разместить объявление")){
+    if(tab === "rules" || txt.indexOf("Правила сервиса") !== -1){ renderRulesView(); return; }
+    if(tab === "profile" || txt.indexOf("Личный кабинет") !== -1){ renderCleanCabinet(); return; }
+    if(tab === "payments" || txt.indexOf("История платежей") !== -1){ renderPaymentsView(); return; }
 
-      setTimeout(showRulesFirstTime, 80);
-    }
+    var cleanView = document.getElementById("norva-clean-view");
+    if(cleanView) cleanView.style.display = "none";
+
+    var targetTab = tab || (txt.indexOf("Свежие заказы") !== -1 ? "orders" : txt.indexOf("Разместить") !== -1 ? "create" : "services");
+    main.querySelectorAll(".tab-panel").forEach(function(p){
+      var active = (p.id === "tab-" + targetTab);
+      p.classList.toggle("active", active);
+      p.style.display = active ? "block" : "none";
+    });
+    if(typeof renderFeeds === "function") renderFeeds();
   }, true);
 })();
-(function(){
-  const auth = document.getElementById("authScreen");
-  if(auth){ [...auth.children].forEach(el => { if(el.id === "appShell" || el.tagName === "FOOTER" || el.classList.contains("modal-bg") || el.id === "toast") document.body.appendChild(el); }); }
-})();
-function pickCatChip(kind, val, btn){
-  const inp = document.getElementById("filterCat" + kind);
-  if(inp) inp.value = val;
-  document.querySelectorAll("#chips" + kind + " button").forEach(b => b.className = "btn-ghost");
-  if(btn) btn.className = "btn-lime";
-  renderFeeds();
-}
-let norvaSlideIdx = 0;
-function showNorvaSlide(i){
-  const slides = document.querySelectorAll("#norvaPromoSlider .n-slide");
-  const dots = document.querySelectorAll("#norvaDots span");
-  if(!slides.length) return;
-  norvaSlideIdx = (i + slides.length) % slides.length;
-  slides.forEach((s, idx) => s.style.display = idx === norvaSlideIdx ? "block" : "none");
-  dots.forEach((d, idx) => {
-    d.style.width = idx === norvaSlideIdx ? "18px" : "6px";
-    d.style.background = idx === norvaSlideIdx ? "#a3e635" : "rgba(255,255,255,.25)";
-  });
-}
-function stepNorvaSlide(dir){ showNorvaSlide(norvaSlideIdx + dir); }
-setInterval(() => {
-  const auth = document.getElementById("authScreen");
-  if(auth && getComputedStyle(auth).display !== "none") stepNorvaSlide(1);
-}, 4000);
-
-/* === NORVA PRO MARKETPLACE MODULE === */
-(function(){
-  const escH = s => String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-  const getUserEmail = () => ((window.currentUser && currentUser.email) || (JSON.parse(localStorage.getItem("norva_user")||"{}").email) || "").trim().toLowerCase();
-    const isAdmin = () => (typeof isAdminMode !== "undefined" && Boolean(isAdminMode));
-
-
-  async function syncMarketState(){
-    if(typeof FB_BASE === "undefined" || typeof appState === "undefined") return;
-    try{
-      await fetch(`${FB_BASE}/norva_state.json`, {
-        method: "PUT",
-        body: JSON.stringify({
-          services: appState.services || [],
-          orders: appState.orders || [],
-          payments: appState.payments || []
-        })
-      });
-    }catch(e){}
-  }
-
-  if(typeof loadState === "function"){
-    const _origLoad = loadState;
-    loadState = async function(){
-      await _origLoad();
-      try{
-        const r = await fetch(`${FB_BASE}/norva_state/payments.json`);
-        const p = await r.json();
-        appState.payments = Array.isArray(p) ? p : Object.values(p || {});
-      }catch(e){ if(!Array.isArray(appState.payments)) appState.payments = []; }
-    };
-  }
-
-  if(typeof publishItem === "function"){
-    const _origPub = publishItem;
-    publishItem = async function(){
-      const wasService = (typeof createMode !== "undefined" && createMode === "service");
-      await _origPub();
-      if(wasService && Array.isArray(appState.services) && appState.services.length){
-        const newest = appState.services[0];
-        if(newest && !newest.moderated){
-          newest.moderated = "pending";
-          await syncMarketState();
-          alert("Ваша услуга отправлена на проверку администратору. После подтверждения данных она появится в общем каталоге со значком «Проверенный специалист».");
-        }
-      }
-    };
-  }
-
-  function hasForbiddenContacts(txt){
-    const s = String(txt || "").toLowerCase();
-    if(/(https?:\/\/|www\.|t\.me\/|vk\.com\/|wa\.me\/|[a-zа-я0-9-]+\.(ru|com|net|org|su|рф|me|io|xyz|info|biz)\b)/i.test(s)) return true;
-    if(/@[a-z0-9_]{3,}/i.test(s)) return true;
-    if(s.replace(/\D/g, "").length >= 7) return true;
-    return false;
-  }
-
-  if(typeof rateAd === "function"){
-    rateAd = async function(type, id, stars){
-      const item = (appState[type] || []).find(x => String(x.id) === String(id));
-      if(!item) return;
-      const me = getUserEmail();
-      if(me && (item.authorEmail||"").toLowerCase() === me){ alert("Нельзя оценивать собственное объявление."); return; }
-      const text = prompt(`Вы выбрали ${stars} из 5 ★. Напишите честный отзыв (без телефонов и ссылок, до 180 символов):`);
-      if(text === null) return;
-      if(hasForbiddenContacts(text)){
-        alert("❌ В отзыве запрещено указывать номера телефонов, @ники или любые ссылки на сторонние сайты!");
-        return;
-      }
-      const isAnon = confirm("Нажмите ОК, чтобы опубликовать отзыв АНОНИМНО, или Отмена — чтобы указать ваше имя.");
-      if(!Array.isArray(item.reviews)) item.reviews = [];
-      item.reviews.unshift({
-        stars: Number(stars),
-        text: text.trim().slice(0, 180),
-        author: isAnon ? "Анонимный клиент" : (me ? me.split("@")[0] : "Клиент"),
-        date: new Date().toLocaleDateString("ru-RU")
-      });
-      await syncMarketState();
-      if(typeof renderFeeds === "function") renderFeeds();
-      alert("Спасибо! Ваш отзыв опубликован.");
-    };
-  }
-
-  window.norvaRecordPaymentAndTake = async function(type, id, amount, title){
-    const me = getUserEmail();
-    if(!Array.isArray(appState.payments)) appState.payments = [];
-    appState.payments.unshift({
-      id: "pay_" + Date.now(),
-      email: me,
-      type: type,
-      itemId: String(id),
-      title: title || (type === "orders" ? "Открытие заказа" : "Открытие контакта специалиста"),
-      amount: Number(amount) || 150,
-      status: "Оплачено",
-      date: new Date().toLocaleString("ru-RU")
-    });
-    if(type === "orders"){
-      const ord = (appState.orders || []).find(x => String(x.id) === String(id));
-      if(ord){
-        ord.orderStatus = "taken";
-        ord.takenBy = me;
-        ord.takenAt = new Date().toLocaleString("ru-RU");
-      }
-    }
-    await syncMarketState();
-    if(typeof renderFeeds === "function") renderFeeds();
-  };
-
-  setTimeout(() => {
-    const unlocked = JSON.parse(localStorage.getItem("norva_unlocked") || "[]").map(String);
-    const synced = JSON.parse(localStorage.getItem("norva_synced_pays") || "[]").map(String);
-    let changed = false;
-    unlocked.forEach(uid => {
-      if(!synced.includes(uid)){
-        const ord = (appState.orders || []).find(x => String(x.id) === uid);
-        const srv = (appState.services || []).find(x => String(x.id) === uid);
-        if(ord && ord.orderStatus !== "taken"){
-          window.norvaRecordPaymentAndTake("orders", uid, 150, ord.title);
-          changed = true;
-        } else if(srv){
-          window.norvaRecordPaymentAndTake("services", uid, 150, srv.title);
-          changed = true;
-        }
-        synced.push(uid);
-      }
-    });
-    if(changed) localStorage.setItem("norva_synced_pays", JSON.stringify(synced));
-  }, 1500);
-
-    const hourglassStyle = document.createElement("style");
-  hourglassStyle.textContent = "@keyframes norvaHourglassFlip { 0%, 40% { transform: rotate(0deg); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } } .norva-hg { display:inline-block; animation: norvaHourglassFlip 2.6s ease-in-out infinite; }";
-  document.head.appendChild(hourglassStyle);
-
-  const applyFeedVisibilityFilter = () => {
-    const srvGrid = document.getElementById("servicesGrid");
-    if(srvGrid){
-      const allSrv = appState.services || [];
-      const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
-      const curP = (typeof pageServices !== "undefined" ? pageServices : 1);
-      srvGrid.querySelectorAll(".item-card").forEach((card, idx) => {
-        const item = allSrv[(curP - 1) * perP + idx];
-        if(!item) return;
-        if(!isAdmin()){
-          if(item.moderated === "pending" || item.moderated === "rejected"){
-            card.style.display = "none";
-          } else if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
-            const b = document.createElement("div");
-            b.className = "verified-badge";
-            b.style.cssText = "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px;";
-            b.textContent = "✓ Проверенный специалист";
-            card.prepend(b);
-          }
-        } else {
-          if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
-            const b = document.createElement("div");
-            b.className = "verified-badge";
-            b.style.cssText = "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px;";
-            b.textContent = "✓ Проверенный специалист";
-            card.prepend(b);
-          }
-          if(item.moderated !== "approved" && !card.querySelector(".mod-wide-btn")){
-            const wideBtn = document.createElement("button");
-            wideBtn.className = "btn-lime mod-wide-btn";
-            wideBtn.style.cssText = "width:100%;margin-top:10px;padding:9px 12px;font-size:13px;font-weight:700;";
-            wideBtn.textContent = "✅ Одобрить специалиста";
-            wideBtn.onclick = () => norvaAdminModAction(item.id, "approve");
-            card.appendChild(wideBtn);
-          }
-        }
-      });
-    }
-    const ordGrid = document.getElementById("ordersGrid");
-    if(ordGrid && !isAdmin()){
-      const allOrd = appState.orders || [];
-      const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
-      const curP = (typeof pageOrders !== "undefined" ? pageOrders : 1);
-      ordGrid.querySelectorAll(".item-card").forEach((card, idx) => {
-        const item = allOrd[(curP - 1) * perP + idx];
-        if(item && item.orderStatus && item.orderStatus !== "open"){
-          card.style.display = "none";
-        }
-      });
-    }
-  };
-  setInterval(applyFeedVisibilityFilter, 300);
-
-
-  window.norvaOrderAction = async function(id, act){
-    const ord = (appState.orders || []).find(x => String(x.id) === String(id));
-    if(!ord) return;
-    if(act === "done"){
-      if(!confirm("Отметить заказ как выполненный?")) return;
-      ord.orderStatus = "done";
-      await syncMarketState();
-      if(typeof renderCleanCabinet === "function") renderCleanCabinet();
-    } else if(act === "return"){
-      if(!confirm("Отказаться от заказа и вернуть его обратно в «Свежие заказы» для других специалистов?")) return;
-      ord.orderStatus = "open";
-      ord.takenBy = "";
-      await syncMarketState();
-      if(typeof renderFeeds === "function") renderFeeds();
-      if(typeof renderCleanCabinet === "function") renderCleanCabinet();
-    } else if(act === "report"){
-      const reason = prompt("Опишите причину жалобы на заказчика (грубость, фейк, неверный номер):");
-      if(!reason) return;
-      ord.orderStatus = "complaint";
-      ord.complaintText = reason;
-      if(typeof FB_BASE !== "undefined"){
-        await fetch(`${FB_BASE}/norva_state/reports.json`, {
-          method: "POST",
-          body: JSON.stringify({
-            type: "orders",
-            adId: ord.id,
-            title: ord.title,
-            reason: reason,
-            from: getUserEmail(),
-            date: new Date().toLocaleString("ru-RU")
-          })
-        }).catch(()=>{});
-      }
-      await syncMarketState();
-      if(typeof renderFeeds === "function") renderFeeds();
-      if(typeof renderCleanCabinet === "function") renderCleanCabinet();
-      alert("Жалоба отправлена администратору! Заказ временно снят с биржи до проверки.");
-    }
-  };
-
-     function renderExtrasInCabinet(){
-      const box = document.getElementById("tab-profile") || document.getElementById("norva-clean-view");
-
-
-    if(!box || box.querySelector("#norva-taken-sec")) return;
-    const me = getUserEmail();
-    const takenOrders = (appState.orders || []).filter(o => (o.takenBy || "").toLowerCase() === me && o.orderStatus === "taken");
-    const takenHtml = takenOrders.length ? takenOrders.map(o =>
-      '<div class="box-card" style="margin-bottom:12px;border:1px solid rgba(163,230,53,.35)">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
-          '<b style="color:#fff;font-size:15px">' + escH(o.title) + '</b>' +
-          '<span style="background:rgba(163,230,53,.15);color:#a3e635;padding:3px 9px;border-radius:6px;font-size:12px">В работе</span>' +
-        '</div>' +
-        '<div style="color:#cbd5e1;font-size:13px;margin-bottom:8px">' + escH(o.desc || "") + '</div>' +
-        '<div style="color:#a3e635;font-size:13px;margin-bottom:10px">📞 Контакт заказчика: <b>' + escH(o.contact || "Открыт") + '</b></div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
-          '<button class="btn-lime" style="padding:7px 12px;font-size:12px" onclick="norvaOrderAction(\'' + escH(o.id) + '\',\'done\')">✅ Выполнено</button>' +
-          '<button class="btn-ghost" style="padding:7px 12px;font-size:12px" onclick="norvaOrderAction(\'' + escH(o.id) + '\',\'return\')">↩️ Отказаться (вернуть на биржу)</button>' +
-          '<button class="btn-ghost" style="padding:7px 12px;font-size:12px;color:#ff6b6b;border-color:#5a2828" onclick="norvaOrderAction(\'' + escH(o.id) + '\',\'report\')">🚩 Пожаловаться</button>' +
-        '</div>' +
-      '</div>'
-    ).join("") : '<div class="box-card" style="color:#94a3b8;font-size:13px">У вас пока нет принятых в работу заказов.</div>';
-
-    const sec = document.createElement("div");
-    sec.id = "norva-taken-sec";
-     const cleanView = document.getElementById("norva-clean-view");
-  if(!cleanView || document.getElementById("norva-taken-sec")) return;
-  sec.style.cssText = "max-width:960px;margin:20px auto 0";
-  sec.innerHTML = '<h3 style="color:#fff;margin-bottom:12px;font-size:16px">🛠 Принятые заказы (В работе)</h3>' + takenHtml;
-  cleanView.insertAdjacentElement("afterend", sec);
-
-  }
-
-       if(typeof switchTab === "function"){
-    const origSwitchTab = switchTab;
-    window.switchTab = function(tabName){
-      const main = (typeof getActiveMain === "function" ? getActiveMain() : document.querySelector(".main-area")) || document.body;
-      main.querySelectorAll(".tab-panel").forEach(p => { p.style.display = ""; });
-      const pv = document.getElementById("norva-payments-view");
-      const cv = document.getElementById("norva-clean-view");
-      const ts = document.getElementById("norva-taken-sec");
-      if(tabName !== "profile"){
-        if(cv) cv.style.display = "none";
-        if(ts) ts.remove();
-      }
-      if(tabName === "payments"){
-        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === "payments"));
-        main.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        let box = pv;
-        if(!box){ box = document.createElement("div"); box.id = "norva-payments-view"; main.appendChild(box); }
-        box.style.display = "block";
-        const me = getUserEmail();
-        const myPays = (appState.payments || []).filter(p => !p.email || p.email.toLowerCase() === me);
-        box.innerHTML = '<div style="max-width:960px;margin:0 auto">' +
-          '<div class="page-head"><h2>💳 История платежей</h2></div>' +
-          (myPays.length ? myPays.map(p =>
-            '<div class="box-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
-              '<div><b style="color:#fff">' + escH(p.title) + '</b><div style="color:#94a3b8;font-size:12px;margin-top:4px">' + escH(p.date) + '</div></div>' +
-              '<div style="text-align:right"><b style="color:#a3e635;font-size:15px">' + escH(p.amount) + ' ₽</b><div style="color:#4ade80;font-size:12px;margin-top:4px">● ' + escH(p.status) + '</div></div>' +
-            '</div>'
-          ).join("") : '<div class="box-card" style="color:#94a3b8">Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически.</div>') +
-        '</div>';
-        return;
-      }
-      if(pv) pv.style.display = "none";
-      origSwitchTab(tabName);
-      if(tabName === "profile") setTimeout(renderExtrasInCabinet, 60);
-    };
-  }
-
-
-
-
-  window.norvaAdminModAction = async function(id, act){
-    const idx = (appState.services || []).findIndex(s => String(s.id) === String(id));
-    if(idx === -1) return;
-    if(act === "approve"){
-      appState.services[idx].moderated = "approved";
-      await syncMarketState();
-      if(typeof renderFeeds === "function") renderFeeds();
-      renderAdminPendingQueue();
-      alert("✅ Специалист одобрен! Объявление опубликовано со значком «✓ Проверенный специалист».");
-    } else if(act === "reject"){
-      if(!confirm("Отклонить и удалить эту анкету?")) return;
-      appState.services.splice(idx, 1);
-      await syncMarketState();
-      if(typeof renderFeeds === "function") renderFeeds();
-      renderAdminPendingQueue();
-    }
-  };
-
-  function renderAdminPendingQueue(){
-    if(!isAdmin()) return;
-    const reportsBox = document.getElementById("norvaAdminReportsList");
-    const host = reportsBox ? reportsBox.parentElement : null;
-    if(!host) return;
-    let qBox = document.getElementById("norvaAdminPendingBox");
-    if(!qBox){
-      qBox = document.createElement("div");
-      qBox.id = "norvaAdminPendingBox";
-      qBox.style.cssText = "margin-bottom:18px;padding:14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35)";
-      host.prepend(qBox);
-    }
-    const pending = (appState.services || []).filter(s => s.moderated === "pending");
-    qBox.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
-      '<b style="color:#facc15;font-size:15px">⏳ Новые услуги на проверке (' + pending.length + ')</b>' +
-      '<span style="color:#94a3b8;font-size:12px">Не видны клиентам до вашего одобрения</span>' +
-    '</div>' +
-    (pending.length ? pending.map(s =>
-      '<div class="box-card" style="margin-bottom:10px;border:1px solid rgba(250,204,21,.3)">' +
-        '<div style="color:#fff;font-weight:700;font-size:14px">' + escH(s.title) + ' <span style="color:#a3e635">(' + escH(s.price || "") + ')</span></div>' +
-        '<div style="color:#cbd5e1;font-size:12px;margin:5px 0">' + escH(s.desc || "") + '</div>' +
-        '<div style="color:#94a3b8;font-size:12px;margin-bottom:8px">📍 ' + escH(s.city || "Город не указан") + ' | 📞 ' + escH(s.contact || "Нет телефона") + ' | ✉️ ' + escH(s.authorEmail || "") + '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="btn-lime" style="padding:6px 12px;font-size:12px" onclick="norvaAdminModAction(\'' + escH(s.id) + '\',\'approve\')">✅ Одобрить и дать галочку «Проверен»</button>' +
-          '<button class="btn-ghost" style="padding:6px 12px;font-size:12px;color:#ff6b6b;border-color:#5a2828" onclick="norvaAdminModAction(\'' + escH(s.id) + '\',\'reject\')">❌ Отклонить и удалить</button>' +
-        '</div>' +
-      '</div>'
-    ).join("") : '<div style="color:#94a3b8;font-size:13px">Новых анкет на проверку сейчас нет.</div>');
-  }
-
-  setInterval(() => {
-        const activeNav = document.querySelector(".nav-item.active");
-    const isProfileTab = activeNav && (activeNav.dataset.tab === "profile" || activeNav.textContent.includes("Личный кабинет"));
-    const sec = document.getElementById("norva-taken-sec");
-    if(isProfileTab){ renderExtrasInCabinet(); }
-    else if(sec){ sec.remove(); }
-
-    if(isAdmin()){
-      renderAdminPendingQueue();
-      const srvGrid = document.getElementById("servicesGrid");
-      if(srvGrid){
-        (appState.services || []).forEach((item, i) => {
-          const cards = srvGrid.querySelectorAll(".item-card");
-          const perP = (typeof PER_PAGE !== "undefined" ? PER_PAGE : 12);
-          const curP = (typeof pageServices !== "undefined" ? pageServices : 1);
-          const cardIdx = i - (curP - 1) * perP;
-          const card = cards[cardIdx];
-          if(!card || !item) return;
-          if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
-            const b = document.createElement("div");
-            b.className = "verified-badge";
-            b.style.cssText = "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px;";
-            b.textContent = "✓ Проверенный специалист";
-            card.prepend(b);
-    
-          }
-          const bar = card.querySelector(".admin-bar");
-          if(bar && item.moderated !== "approved" && !bar.querySelector(".mod-approve-btn")){
-           
-
-                    const hgBadge = document.createElement("span");
-          hgBadge.className = "mod-approve-btn";
-          hgBadge.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.45);color:#facc15;font-size:11px;font-weight:700;";
-          hgBadge.innerHTML = '<span class="norva-hg">⏳</span> На проверке';
-          bar.prepend(hgBadge);
-
-          }
-        });
-      }
-    }
-    }, 600);
-
-    window.adminDeleteItem = async function(type, id){
-
-    const raw = (appState && appState[type]) ? appState[type] : [];
-    const arr = Array.isArray(raw) ? raw : Object.values(raw || {});
-    const nextList = arr.filter(x => x && String(x.id) !== String(id));
-    if(appState) appState[type] = nextList;
-    if(window._norvaCache) window._norvaCache[type] = nextList;
-    try{
-      await fetch(`${FB_BASE}/norva_state/${type}.json`, {
-        method: "PUT",
-        body: JSON.stringify(nextList)
-      });
-      const rRep = await fetch(`${FB_BASE}/norva_state/reports.json`);
-      const reps = (await rRep.json()) || {};
-      for(const [k, v] of Object.entries(reps)){
-        if(v && String(v.adId) === String(id)){
-          await fetch(`${FB_BASE}/norva_state/reports/${k}.json`, { method: "DELETE" });
-        }
-      }
-    }catch(e){}
-    if(typeof renderFeeds === "function") renderFeeds();
-    if(typeof norvaLoadAdminReports === "function") norvaLoadAdminReports();
-  };
-})();
-
-
-
-
-
-
 </script>
 </body>
 </html>
