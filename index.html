@@ -1104,7 +1104,8 @@ loadState = async function(){
     if(Array.isArray(jc)) bannedContacts = jc;
   }catch(e){}
   const now = Date.now();
-  const freshOrders = (appState.orders || []).filter(o => !o.taken && (!o.id || (now - Number(o.id)) < SEVEN_DAYS_MS));
+    const freshOrders = (appState.orders || []).filter(o => { if(!o || o.taken) return false; const created = Number(o.ts) || Number(String(o.id || "").split("_")[0]) || now; return (now - created) < SEVEN_DAYS_MS; });
+
   if(freshOrders.length !== (appState.orders || []).length){
     appState.orders = freshOrders;
     fetch(`${FB_BASE}/norva_state/orders.json`, { method:"PUT", body:JSON.stringify(appState.orders) }).catch(()=>{});
@@ -1741,21 +1742,22 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     });
     if(typeof renderFeeds === "function") renderFeeds();
   }, true);
-    window.norvaApproveAd = async function(type, id){
+      window.norvaApproveAd = async function(type, id){
     var t = type || "services";
     var list = (typeof appState !== "undefined" && Array.isArray(appState[t])) ? appState[t] : [];
     var item = list.find(function(x){ return x && String(x.id) === String(id); });
     if(item){
       item.moderated = "approved";
       try{
-        await fetch(FB_BASE + "/norva_state/" + t + "/" + encodeURIComponent(id) + ".json", {
+        await fetch(FB_BASE + "/norva_state/" + t + ".json", {
           method:"PUT",
-          body:JSON.stringify(item)
+          body:JSON.stringify(list)
         });
       }catch(e){}
     }
     if(typeof renderFeeds === "function") renderFeeds();
   };
+
 
   var st = document.createElement("style");
   st.textContent = "@keyframes norvaSpin{0%{transform:rotate(0deg)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}} .norva-hg{display:inline-block;animation:norvaSpin 2.2s infinite ease-in-out}";
