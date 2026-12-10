@@ -1723,6 +1723,8 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     if(tab === "rules" || txt.indexOf("Правила сервиса") !== -1){ renderRulesView(); return; }
     if(tab === "profile" || txt.indexOf("Личный кабинет") !== -1){ renderCleanCabinet(); return; }
     if(tab === "payments" || txt.indexOf("История платежей") !== -1){ renderPaymentsView(); return; }
+    if(tab === "admin" || txt.indexOf("Админ-панель") !== -1){ renderAdminPanelView(); return; }
+
 
     var cleanView = document.getElementById("norva-clean-view");
     if(cleanView) cleanView.style.display = "none";
