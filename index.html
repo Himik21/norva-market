@@ -1529,16 +1529,15 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     var allServices = (typeof appState !== "undefined" && appState.services) || [];
     var allOrders = (typeof appState !== "undefined" && appState.orders) || [];
 
-    function isMyAd(x){
-      if(!x) return false;
-      if(myLocalIds.indexOf(String(x.id)) !== -1) return true;
-      var e = (x.authorEmail || x.email || "").toLowerCase();
-      if(email && e === email) return true;
-      var authorStr = (x.seller || x.author || "").toLowerCase();
-      if(uname && authorStr && authorStr.indexOf(uname) !== -1) return true;
-      if((x.contact || "").replace(/\D/g, "").indexOf("9648001521") !== -1) return true;
+        function isMyAd(x){
+      if(!x || !email) return false;
+      var e = (x.authorEmail || x.email || "").trim().toLowerCase();
+      if(e && e === email) return true;
+      var authorStr = (x.seller || x.author || "").trim().toLowerCase();
+      if(!e && uname && authorStr && authorStr === uname) return true;
       return false;
     }
+
 
     var mine = allServices.filter(isMyAd).map(function(x){ return Object.assign({}, x, {_t:"services", _label:"Услуга"}); })
       .concat(allOrders.filter(isMyAd).map(function(x){ return Object.assign({}, x, {_t:"orders", _label:"Заказ"}); }));
@@ -1610,7 +1609,7 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     box.appendChild(wrap);
   }
 
-  window.norvaEditAd = function(type, id){
+   window.norvaEditAd = function(type, id){
     var list = (typeof appState !== "undefined" && appState[type]) || [];
     var item = list.find(function(x){ return String(x.id) === String(id); });
     if(!item) return;
@@ -1627,18 +1626,54 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     var inCity = el("input", inpCss); inCity.value = item.city || "";
     var inDesc = el("textarea", inpCss); inDesc.rows = 3; inDesc.value = item.desc || "";
     var inContact = el("input", inpCss); inContact.value = item.contact || "";
-    card.appendChild(inTitle); card.appendChild(inPrice); card.appendChild(inCity); card.appendChild(inDesc); card.appendChild(inContact);
+
+    var photoLbl = el("div", "font-size:12px;color:#9aa3b2;margin-bottom:4px", "Заменить картинку (необязательно):");
+    var inPhoto = el("input", "width:100%;font-size:13px;color:#9aa3b2;margin-bottom:14px");
+    inPhoto.type = "file";
+    inPhoto.accept = "image/*";
+
+    card.appendChild(inTitle); card.appendChild(inPrice); card.appendChild(inCity);
+    card.appendChild(inDesc); card.appendChild(inContact);
+    card.appendChild(photoLbl); card.appendChild(inPhoto);
 
     var row = el("div", "display:flex;gap:10px;margin-top:6px");
     var saveB = el("button", "flex:1;padding:11px;border-radius:10px;border:none;font-weight:700;background:#b8ff3b;color:#0b0e14;cursor:pointer", "Сохранить ✓");
     var cancelB = el("button", "padding:11px 16px;border-radius:10px;border:1px solid #2b3245;background:transparent;color:#9aa3b2;cursor:pointer", "Отмена");
     cancelB.onclick = function(){ modal.remove(); };
     saveB.onclick = async function(){
+      saveB.textContent = "Сохранение...";
+      saveB.disabled = true;
       item.title = inTitle.value.trim() || item.title;
       item.price = Number(inPrice.value) || 0;
       item.city = inCity.value.trim() || item.city;
       item.desc = inDesc.value.trim();
       item.contact = inContact.value.trim();
+
+      if(inPhoto.files && inPhoto.files[0]){
+        var base64 = await new Promise(function(res){
+          var r = new FileReader();
+          r.onload = function(){
+            var img = new Image();
+            img.onload = function(){
+              var maxW = 900;
+              var scale = img.width > maxW ? (maxW / img.width) : 1;
+              var c = document.createElement("canvas");
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              res(c.toDataURL("image/jpeg", 0.8));
+            };
+            img.src = r.result;
+          };
+          r.readAsDataURL(inPhoto.files[0]);
+        });
+        item.photo = base64;
+        item.img = base64;
+        item.image = base64;
+        item.cover = base64;
+        if(Array.isArray(item.images)) item.images[0] = base64;
+      }
+
       try{ await fetch(FB_BASE + "/norva_state/" + type + ".json", { method:"PUT", body:JSON.stringify(list) }); }catch(e){}
       modal.remove();
       if(typeof renderFeeds === "function") renderFeeds();
@@ -1649,6 +1684,7 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     modal.appendChild(card);
     document.body.appendChild(modal);
   };
+
 
   window.adminDeleteItem = window.norvaDeleteAd = async function(type, id){
     var raw = (typeof appState !== "undefined" && appState[type]) || [];
@@ -1699,6 +1735,86 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     });
     if(typeof renderFeeds === "function") renderFeeds();
   }, true);
+  window.norvaApproveAd = async function(id){
+    var list = (typeof appState !== "undefined" && appState.services) || [];
+    var item = list.find(function(x){ return x && String(x.id) === String(id); });
+    if(item) item.moderated = "approved";
+    try{ await fetch(FB_BASE + "/norva_state/services.json", { method:"PUT", body:JSON.stringify(list) }); }catch(e){}
+    if(typeof renderFeeds === "function") renderFeeds();
+  };
+
+  if(typeof renderFeeds === "function"){
+    var origRenderFeeds = renderFeeds;
+    window.renderFeeds = function(){
+      var isAdm = (typeof isAdmin === "function" && isAdmin()) || !!document.querySelector(".admin-bar") || sessionStorage.getItem("norva_admin") === "1";
+      var allSrv = (typeof appState !== "undefined" && Array.isArray(appState.services)) ? appState.services : [];
+      var changed = false;
+      allSrv.forEach(function(x){
+        if(x && !x.moderated && x.id > 1775000000000){ x.moderated = "pending"; changed = true; }
+      });
+      if(changed && typeof FB_BASE !== "undefined"){
+        fetch(FB_BASE + "/norva_state/services.json", { method:"PUT", body:JSON.stringify(allSrv) }).catch(function(){});
+      }
+
+      var saved = allSrv.slice();
+      if(!isAdm && typeof appState !== "undefined"){
+        appState.services = saved.filter(function(x){ return x && x.moderated !== "pending"; });
+      }
+      origRenderFeeds();
+      if(!isAdm && typeof appState !== "undefined"){
+        appState.services = saved;
+      }
+
+      var visible = isAdm ? saved : saved.filter(function(x){ return x && x.moderated !== "pending"; });
+      var grid = document.getElementById("servicesGrid");
+      if(grid){
+        var cards = grid.querySelectorAll(".item-card");
+        visible.forEach(function(item, idx){
+          var card = cards[idx];
+          if(!card || !item) return;
+
+          if(item.moderated === "approved" && !card.querySelector(".verified-badge")){
+            var b = el("div", "display:inline-block;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.4);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px", "✓ Проверенный специалист");
+            b.className = "verified-badge";
+            card.prepend(b);
+          }
+
+          if(isAdm){
+            if(item.moderated === "pending" && !card.querySelector(".pending-badge")){
+              var p = el("div", "display:inline-block;background:rgba(250,204,21,.15);color:#facc15;border:1px solid rgba(250,204,21,.45);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:6px", "⏳ На проверке");
+              p.className = "pending-badge";
+              card.prepend(p);
+            }
+            if(item.contact && !card.querySelector(".adm-contact-box")){
+              var cb = el("div", "background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);color:#a3e635;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;margin:8px 0", "📞 Контакт (Админ): " + item.contact);
+              cb.className = "adm-contact-box";
+              card.appendChild(cb);
+            }
+            if(item.moderated === "pending" && !card.querySelector(".adm-approve-wide")){
+              var apBtn = el("button", "width:100%;margin-top:8px;padding:9px;border-radius:8px;border:none;background:#a3e635;color:#0b0e14;font-weight:700;cursor:pointer", "✓ Подтвердить и опубликовать");
+              apBtn.className = "adm-approve-wide";
+              apBtn.onclick = function(){ window.norvaApproveAd(item.id); };
+              card.appendChild(apBtn);
+            }
+          }
+        });
+      }
+
+      var ordGrid = document.getElementById("ordersGrid");
+      if(ordGrid && isAdm){
+        var ordList = (typeof appState !== "undefined" && Array.isArray(appState.orders)) ? appState.orders : [];
+        var oCards = ordGrid.querySelectorAll(".item-card");
+        ordList.forEach(function(item, idx){
+          var card = oCards[idx];
+          if(card && item && item.contact && !card.querySelector(".adm-contact-box")){
+            var cb = el("div", "background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);color:#a3e635;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;margin:8px 0", "📞 Контакт (Админ): " + item.contact);
+            cb.className = "adm-contact-box";
+            card.appendChild(cb);
+          }
+        });
+      }
+    };
+  }
 })();
 </script>
 </body>
