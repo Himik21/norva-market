@@ -767,12 +767,13 @@ if(/(@[a-z0-9_]{3,}|https?:\/\/|t\.me|vk\.com|wa\.me|телеграм|тг\b|в�
   const targetList = createMode === "order" ? "orders" : "services";
   appState[targetList].unshift(item);
 
-  try{
-    await fetch(`${FB_BASE}/norva_state/${targetList}/${uid}.json`, {
+    try{
+    await fetch(`${FB_BASE}/norva_state/${targetList}.json`, {
       method: "PUT",
-      body: JSON.stringify(item)
+      body: JSON.stringify(appState[targetList])
     });
   }catch(e){}
+
 
 
   msg.style.color = "var(--lime)";
@@ -1795,7 +1796,7 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     box.style.display = "block";
     box.innerHTML = "<div style='color:#94a3b8;padding:20px'>Загрузка актуальных данных из базы...</div>";
 
-    try{
+        try{
       if(typeof FB_BASE !== "undefined"){
         var stResp = await fetch(FB_BASE + "/norva_state.json");
         var stData = await stResp.json();
@@ -1805,6 +1806,8 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
         }
       }
     }catch(e){}
+
+
 
     box.innerHTML = "";
     var wrap = el("div", "max-width:960px;margin:0 auto");
