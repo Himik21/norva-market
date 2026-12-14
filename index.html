@@ -659,6 +659,7 @@ function renderShell(){
   <div id="pubMsg" style="font-size:13px;margin-bottom:12px;color:var(--lime)"></div>
   <button class="btn-main" style="max-width:260px" onclick="publishItem()">Опубликовать объявление ↗</button>
 </div>
+</div>
 
 
       <div class="tab-panel" id="tab-payments">
@@ -889,7 +890,8 @@ function renderFeeds(){
   ["services","orders"].forEach(type => {
     const cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders")?.value || "";
     const catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders")?.value || "";
-    const list = (appState[type] || []).filter(x => (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+    const list = (appState[type] || []).filter(x => x && !x.hidden && x.moderated !== "pending" && (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+
     const curPage = type === "services" ? pageServices : pageOrders;
     const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
     const slice = list.slice((curPage - 1) * PER_PAGE, curPage * PER_PAGE);
@@ -1073,7 +1075,10 @@ renderFeeds = function(){
   ["services","orders"].forEach(type => {
     const grid = document.getElementById(type + "Grid");
     if(!grid) return;
-    const list = appState[type] || [];
+        const cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders")?.value || "";
+    const catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders")?.value || "";
+    const list = (appState[type] || []).filter(x => x && !x.hidden && x.moderated !== "pending" && (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+
     grid.querySelectorAll(".item-card").forEach((card, idx) => {
       const curPage = type === "services" ? pageServices : pageOrders;
       const item = list[(curPage - 1) * PER_PAGE + idx];
@@ -1306,7 +1311,10 @@ renderFeeds = function(){
   ["services","orders"].forEach(type => {
     const grid = document.getElementById(type + "Grid");
     if(!grid) return;
-    const list = appState[type] || [];
+       const cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders")?.value || "";
+    const catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders")?.value || "";
+    const list = (appState[type] || []).filter(x => x && !x.hidden && x.moderated !== "pending" && (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+
     grid.querySelectorAll(".item-card").forEach((card, idx) => {
       const curPage = type === "services" ? pageServices : pageOrders;
       const item = list[(curPage - 1) * PER_PAGE + idx];
@@ -2038,9 +2046,10 @@ ensureAdminNavBtn();
       var cV = cityVal ? cityVal.value : "";
       var kV = catVal ? catVal.value : "";
 
-      var list = (appState[type] || []).filter(function(x) {
-        return (!cV || x.city === cV) && (!kV || x.category === kV);
+            var list = (appState[type] || []).filter(function(x) {
+        return x && !x.hidden && x.moderated !== "pending" && (!cV || x.city === cV) && (!kV || x.category === kV);
       });
+
       var curPage = type === "services" ? pageServices : pageOrders;
       var item = list[(curPage - 1) * PER_PAGE + idx];
       if (!item) return;
