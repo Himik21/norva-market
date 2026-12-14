@@ -96,6 +96,24 @@ button{cursor:pointer}
  .cat-chips .btn-lime { border: 1px solid var(--lime) !important; background: var(--lime) !important; color: #11150c !important; font-weight: 800; }
 
 
+.item-card { cursor: pointer; }
+.item-card:not(.is-open) p,
+.item-card:not(.is-open) .item-desc,
+.item-card:not(.is-open) .card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.item-card .expand-hint {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a3e635;
+}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -2050,6 +2068,7 @@ ensureAdminNavBtn();
 })();
 
 </script>
+
 </body>
 </html>
 
