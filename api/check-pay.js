@@ -3,45 +3,32 @@ import crypto from 'crypto';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const { amount, description, orderId } = req.body || {};
+    const { paymentId } = req.body || {};
+    if (!paymentId) return res.status(400).json({ error: 'No paymentId' });
 
     const merchantLogin = process.env.ROBOKASSA_LOGIN;
-    const pass1 = process.env.ROBOKASSA_PASS1;
-    const isTest = process.env.ROBOKASSA_TEST === '1' ? '1' : '0';
+    const pass2 = process.env.ROBOKASSA_PASS2;
 
-    const outSum = Number(amount).toFixed(2);
-    const invId = Math.floor(100000 + Math.random() * 899999999);
-    const shpOrderId = String(orderId || '');
-
-    const signStr = shpOrderId
-      ? `${merchantLogin}:${outSum}:${invId}:${pass1}:Shp_orderId=${shpOrderId}`
-      : `${merchantLogin}:${outSum}:${invId}:${pass1}`;
-
+    const signStr = `${merchantLogin}:${paymentId}:${pass2}`;
     const signature = crypto.createHash('md5').update(signStr).digest('hex');
 
-    const params = new URLSearchParams({
-      MerchantLogin: merchantLogin,
-      OutSum: outSum,
-      InvId: String(invId),
-      Description: description || 'Доступ к контактам заявки',
-      SignatureValue: signature,
-      Culture: 'ru'
-    });
+    const opStateUrl = 'https://' + 'auth.robokassa.ru/Merchant/WebService/Service.asmx/OpStateExt?';
+    const url = `${opStateUrl}MerchantLogin=${encodeURIComponent(merchantLogin)}&InvoiceID=${encodeURIComponent(paymentId)}&Signature=${signature}`;
 
-    if (shpOrderId) params.append('Shp_orderId', shpOrderId);
-    if (isTest === '1') params.append('IsTest', '1');
+    const response = await fetch(url);
+    const xml = await response.text();
 
-    const gateway = 'https://' + 'auth.robokassa.ru/Merchant/Index.aspx?';
-    const paymentUrl = gateway + params.toString();
+    const stateMatch = xml.match(/<Code>(\d+)<\/Code>/);
+    const stateCode = stateMatch ? stateMatch[1] : '';
+    const isPaid = stateCode === '100';
+
+    const orderMatch = xml.match(/<Name>Shp_orderId<\/Name>\s*<Value>([^<]*)<\/Value>/);
+    const orderId = orderMatch ? orderMatch[1] : '';
 
     return res.status(200).json({
-      id: String(invId),
-      status: 'pending',
-      confirmation: {
-        type: 'redirect',
-        confirmation_url: paymentUrl
-      },
-      metadata: { orderId: shpOrderId }
+      paid: isPaid,
+      status: isPaid ? 'succeeded' : 'pending',
+      orderId
     });
   } catch (e) {
     return res.status(500).json({ error: e.message });
