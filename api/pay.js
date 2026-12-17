@@ -1,29 +1,48 @@
+import crypto from 'crypto';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const { amount, description, returnUrl, orderId } = req.body || {};
-    const auth = Buffer.from(`${process.env.YOOKASSA_SHOP_ID}:${process.env.YOOKASSA_SECRET_KEY}`).toString('base64');
-    const idempotenceKey = `${orderId || 'ord'}_${Date.now()}`;
-    const apiUrl = 'https://' + 'api.yookassa.ru/v3/payments';
+    const { amount, description, orderId } = req.body || {};
 
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${auth}`,
-        'Idempotence-Key': idempotenceKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        amount: { value: Number(amount).toFixed(2), currency: 'RUB' },
-        confirmation: { type: 'redirect', return_url: returnUrl },
-        capture: true,
-        description: description || 'Доступ к контактам заявки',
-        metadata: { orderId: String(orderId || '') }
-      })
+    const merchantLogin = process.env.ROBOKASSA_LOGIN;
+    const pass1 = process.env.ROBOKASSA_PASS1;
+    const isTest = process.env.ROBOKASSA_TEST === '1' ? '1' : '0';
+
+    const outSum = Number(amount).toFixed(2);
+    const invId = Math.floor(100000 + Math.random() * 899999999);
+    const shpOrderId = String(orderId || '');
+
+    const signStr = shpOrderId
+      ? `${merchantLogin}:${outSum}:${invId}:${pass1}:Shp_orderId=${shpOrderId}`
+      : `${merchantLogin}:${outSum}:${invId}:${pass1}`;
+
+    const signature = crypto.createHash('md5').update(signStr).digest('hex');
+
+    const params = new URLSearchParams({
+      MerchantLogin: merchantLogin,
+      OutSum: outSum,
+      InvId: String(invId),
+      Description: description || 'Доступ к контактам заявки',
+      SignatureValue: signature,
+      Culture: 'ru'
     });
 
-    const data = await response.json();
-    return res.status(response.status).json(data);
+    if (shpOrderId) params.append('Shp_orderId', shpOrderId);
+    if (isTest === '1') params.append('IsTest', '1');
+
+    const gateway = 'https://' + 'auth.robokassa.ru/Merchant/Index.aspx?';
+    const paymentUrl = gateway + params.toString();
+
+    return res.status(200).json({
+      id: String(invId),
+      status: 'pending',
+      confirmation: {
+        type: 'redirect',
+        confirmation_url: paymentUrl
+      },
+      metadata: { orderId: shpOrderId }
+    });
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }
