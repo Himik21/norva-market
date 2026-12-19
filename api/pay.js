@@ -12,10 +12,25 @@ export default async function handler(req, res) {
     const outSum = Number(amount).toFixed(2);
     const invId = Math.floor(100000 + Math.random() * 899999999);
     const shpOrderId = String(orderId || '');
+    const itemName = (description || 'Доступ к контакту заявки').slice(0, 128);
+
+    const receiptObj = {
+      items: [
+        {
+          name: itemName,
+          quantity: 1,
+          sum: Number(outSum),
+          payment_method: 'full_payment',
+          payment_object: 'service',
+          tax: 'none'
+        }
+      ]
+    };
+    const receiptStr = JSON.stringify(receiptObj);
 
     const signStr = shpOrderId
-      ? `${merchantLogin}:${outSum}:${invId}:${pass1}:Shp_orderId=${shpOrderId}`
-      : `${merchantLogin}:${outSum}:${invId}:${pass1}`;
+      ? `${merchantLogin}:${outSum}:${invId}:${receiptStr}:${pass1}:Shp_orderId=${shpOrderId}`
+      : `${merchantLogin}:${outSum}:${invId}:${receiptStr}:${pass1}`;
 
     const signature = crypto.createHash('md5').update(signStr).digest('hex');
 
@@ -23,7 +38,8 @@ export default async function handler(req, res) {
       MerchantLogin: merchantLogin,
       OutSum: outSum,
       InvId: String(invId),
-      Description: description || 'Доступ к контактам заявки',
+      Description: itemName,
+      Receipt: receiptStr,
       SignatureValue: signature,
       Culture: 'ru'
     });
