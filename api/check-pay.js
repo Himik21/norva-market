@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     const response = await fetch(url);
     const xml = await response.text();
 
-    const stateMatch = xml.match(/<Code>(\d+)<\/Code>/);
+    const stateMatch = xml.match(/<State>[\s\S]*?<Code>(\d+)<\/Code>/);
     const stateCode = stateMatch ? stateMatch[1] : '';
     const isPaid = stateCode === '100';
 
