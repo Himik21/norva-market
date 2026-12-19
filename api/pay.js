@@ -26,11 +26,11 @@ export default async function handler(req, res) {
         }
       ]
     };
-    const receiptStr = JSON.stringify(receiptObj);
+    const receiptEncoded = encodeURIComponent(JSON.stringify(receiptObj));
 
     const signStr = shpOrderId
-      ? `${merchantLogin}:${outSum}:${invId}:${receiptStr}:${pass1}:Shp_orderId=${shpOrderId}`
-      : `${merchantLogin}:${outSum}:${invId}:${receiptStr}:${pass1}`;
+      ? `${merchantLogin}:${outSum}:${invId}:${receiptEncoded}:${pass1}:Shp_orderId=${shpOrderId}`
+      : `${merchantLogin}:${outSum}:${invId}:${receiptEncoded}:${pass1}`;
 
     const signature = crypto.createHash('md5').update(signStr).digest('hex');
 
@@ -39,7 +39,6 @@ export default async function handler(req, res) {
       OutSum: outSum,
       InvId: String(invId),
       Description: itemName,
-      Receipt: receiptStr,
       SignatureValue: signature,
       Culture: 'ru'
     });
@@ -48,7 +47,7 @@ export default async function handler(req, res) {
     if (isTest === '1') params.append('IsTest', '1');
 
     const gateway = 'https://' + 'auth.robokassa.ru/Merchant/Index.aspx?';
-    const paymentUrl = gateway + params.toString();
+    const paymentUrl = `${gateway}${params.toString()}&Receipt=${receiptEncoded}`;
 
     return res.status(200).json({
       id: String(invId),
