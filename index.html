@@ -244,8 +244,8 @@ button{cursor:pointer}
 
         <div class="n-slide" style="display:none">
           <div class="pill"><span class="led"></span> Прозрачные условия сервиса</div>
-          <h2>Единый доступ <em>всего 150 ₽.</em></h2>
-          <p style="font-size:15px;line-height:1.6;color:#cbd5e1">Регистрация и публикация анкет бесплатны после модерации. Оплата 150 ₽ взимается только за открытие прямых контактов из каталога.</p>
+          <h2>Единый доступ <em>всего 50 ₽.</em></h2>
+          <p style="font-size:15px;line-height:1.6;color:#cbd5e1">Регистрация и публикация анкет бесплатны после модерации. Оплата 50 ₽ взимается только за открытие прямых контактов из каталога.</p>
         </div>
 
               </div>
@@ -271,7 +271,7 @@ button{cursor:pointer}
       3.1. Исполнитель оказывает Заказчику информационную услугу по предоставлению доступа к контактным данным (номеру телефона, мессенджеру или e-mail) автора выбранного на Сервисе объявления.<br>
       3.2. Сервис является информационной площадкой (ст. 10.5 ФЗ «Об информации»). Исполнитель <b>не является стороной сделок</b>, заключаемых между пользователями, не выступает агентом, подрядчиком или поручителем, не проверяет квалификацию авторов объявлений и <b>не несёт ответственности</b> за качество, сроки, безопасность работ/услуг, финансовые расчёты между пользователями, а также за их налоговые обязательства.</p>
       <p><b>4. Стоимость, порядок оплаты и момент оказания услуги.</b><br>
-      4.1. Стоимость доступа к контактным данным одного объявления составляет <b>150 (сто пятьдесят) рублей 00 копеек</b> (НДС не облагается на основании ч. 8 ст. 2 ФЗ № 422-ФЗ).<br>
+      4.1. Стоимость доступа к контактным данным одного объявления составляет <b>50 (пятьдесят) рублей 00 копеек</b> (НДС не облагается на основании ч. 8 ст. 2 ФЗ № 422-ФЗ).<br>
       4.2. Оплата производится безналично через платёжный сервис Robokassa (банковские карты, СБП). После поступления оплаты Исполнитель формирует электронный чек в приложении «Мой налог».<br>
       4.3. На основании ст. 779 и ст. 781 ГК РФ <b>услуга считается оказанной Исполнителем в полном объёме и надлежащего качества в момент отображения контактных данных</b> автора объявления в интерфейсе Сервиса после подтверждения платежа.</p>
       <p><b>5. Условия возврата денежных средств.</b><br>
@@ -306,14 +306,14 @@ button{cursor:pointer}
   <div class="modal-box">
     <div class="mono" style="color:var(--lime);margin-bottom:6px">Доступ к контактам</div>
     <h3 id="payItemTitle" style="margin:0 0 10px;font-size:20px"></h3>
-    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px">После оплаты <b>150 ₽</b> вам сразу откроется прямой телефон, MAX, Telegram или другой мессенджер
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px">После оплаты <b>50 ₽</b> вам сразу откроется прямой телефон, MAX, Telegram или другой мессенджер
  автора объявления.</p>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#b4bbb0;margin-bottom:16px;cursor:pointer">
       <input type="checkbox" id="payAgree" checked style="margin-top:2px">
       <span>Согласен с условиями оферты и политикой обработки данных</span>
     </label>
     <div id="payErr" class="err-msg"></div>
-    <button class="btn-main" id="payConfirmBtn" onclick="startYookassaPay()">Оплатить 150 ₽ через Robokassa ↗</button>
+    <button class="btn-main" id="payConfirmBtn" onclick="startYookassaPay()">Оплатить 50 ₽ через Robokassa ↗</button>
     <button class="btn-ghost" onclick="closePayModal()">Отмена</button>
   </div>
 </div>
@@ -527,7 +527,7 @@ function renderShell(){
           <div style="font-weight:800;color:#f4f5ef;margin-bottom:6px">Реквизиты исполнителя (Самозанятый) и Публичная оферта</div>
           ФИО: <b>Иванов Вячеслав Геннадьевич</b> • ИНН: <b>381205643162</b> (НДС не облагается, плательщик НПД)<br>
           Телефон: <b>+7 (964) 800-15-21</b> • E-mail: <b>norva.market@mail.ru</b><br>
-          Стоимость доступа к контактам составляет <b>150 ₽</b> (Robokassa, СБП, чек из приложения «Мой налог»).<br>
+          Стоимость доступа к контактам составляет <b>50 ₽</b> (Robokassa, СБП, чек из приложения «Мой налог»).<br>
           <details style="margin-top:10px;cursor:pointer">
             <summary style="color:var(--lime);font-weight:700">Открыть полный текст Публичной оферты ↗</summary>
             <!-- Полный текст публичной оферты самозанятого Иванова В.Г. -->
@@ -841,7 +841,7 @@ async function startYookassaPay(){
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: 150,
+        amount: 50,
         description: "Доступ к контакту: " + activePayItem.title,
         returnUrl: window.location.origin + window.location.pathname,
         orderId: activePayItem.id
@@ -858,7 +858,7 @@ async function startYookassaPay(){
     err.textContent = "Оплата через Robokassa работает после загрузки сайта на сервер.";
   }
   btn.disabled = false;
-  btn.textContent = "Оплатить 150 ₽ через Robokassa↗";
+  btn.textContent = "Оплатить 50 ₽ через Robokassa↗";
 }
 
 async function verifyPendingPayment(){
@@ -878,10 +878,10 @@ async function verifyPendingPayment(){
         localStorage.setItem("norva_unlocked", JSON.stringify(unlockedIds));
       }
       const hist = JSON.parse(localStorage.getItem("norva_pay_history") || "[]");
-      hist.unshift({ title: p.title, amount: 150, date: new Date().toLocaleString("ru-RU"), id: p.paymentId });
+      hist.unshift({ title: p.title, amount: 50, date: new Date().toLocaleString("ru-RU"), id: p.paymentId });
       localStorage.setItem("norva_pay_history", JSON.stringify(hist));
       localStorage.removeItem("norva_pending_pay");
-      alert("Оплата 150 ₽ прошла успешно! Контакт открыт.");
+      alert("Оплата 50 ₽ прошла успешно! Контакт открыт.");
     }
   }catch(e){}
 }
@@ -910,7 +910,7 @@ function renderFeeds(){
             <span class="item-price">${item.price ? item.price + " ₽" : "Договорная"}</span>
             ${isUnlocked(item)
               ? `<div class="contact-box">${item.contact}</div>`
-              : `<button class="btn-main" style="width:auto;padding:9px 14px;font-size:12px" onclick="openPayModal('${type}','${item.id}')">Открыть контакт • 150 ₽</button>`
+              : `<button class="btn-main" style="width:auto;padding:9px 14px;font-size:12px" onclick="openPayModal('${type}','${item.id}')">Открыть контакт • 50 ₽</button>`
             }
           </div>
         </div>
@@ -1199,7 +1199,7 @@ async function takeOrderInWork(id){
     return;
   }
   if(!isUnlocked(item)){
-    alert("Забрать заказ в работу можно только после оплаты 150 ₽ за доступ к контакту.");
+    alert("Забрать заказ в работу можно только после оплаты 50 ₽ за доступ к контакту.");
     return;
   }
   if(!confirm("Забрать этот заказ в работу? Он исчезнет с общей витрины и сохранится в вашем Личном кабинете.")) return;
@@ -1524,7 +1524,7 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     var items = [
       ["1. Общие положения", "Платформа NORVA (norva-market.ru) предоставляет информационную площадку для размещения объявлений об услугах и заказах. Исполнитель (Самозанятый Иванов Вячеслав Геннадьевич, ИНН 381205643162) не является стороной сделок между пользователями."],
       ["2. Требования к объявлениям", "Запрещено размещать недостоверную информацию, спам, дублирующие объявления, а также предложения, нарушающие законодательство РФ."],
-      ["3. Оплата доступа и расчёты", "Оплата на сервисе (150 ₽ через Robokassa) производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за работы стороны производят напрямую без комиссии платформы."],
+      ["3. Оплата доступа и расчёты", "Оплата на сервисе (50 ₽ через Robokassa) производится исключительно за доступ к прямым контактам автора объявления. Все расчёты за работы стороны производят напрямую без комиссии платформы."],
       ["4. Ответственность и модерация", "Пользователь несёт полную ответственность за достоверность указанных контактов. Администрация вправе удалить объявление при поступлении жалоб или нарушении правил."]
     ];
     items.forEach(function(it){
@@ -1618,12 +1618,12 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     var me = getUserEmail();
     var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return !p.email || p.email.toLowerCase() === me; });
     if(myPays.length === 0){
-      wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (150 ₽) чек появится здесь автоматически."));
+      wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (50 ₽) чек появится здесь автоматически."));
     } else {
       myPays.forEach(function(p){
         var row = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center");
         row.appendChild(el("div", "color:#fff;font-weight:700", (p.title || "") + " (" + (p.date || "") + ")"));
-        row.appendChild(el("div", "color:#a3e635;font-weight:700", (p.amount || 150) + " ₽ · " + (p.status || "Оплачено")));
+        row.appendChild(el("div", "color:#a3e635;font-weight:700", (p.amount || 50) + " ₽ · " + (p.status || "Оплачено")));
         wrap.appendChild(row);
       });
     }
@@ -2069,7 +2069,7 @@ ensureAdminNavBtn();
           '<span class="item-price" style="font-size:20px">' + (item.price ? item.price + " ₽" : "Договорная") + '</span>' +
           (unlocked
             ? '<div class="contact-box">' + item.contact + '</div>'
-            : '<button class="btn-main" style="width:auto;padding:12px 18px;font-size:14px" onclick="document.getElementById(\'norvaItemPreviewModal\').style.display=\'none\';openPayModal(\'' + type + '\',\'' + item.id + '\')">Открыть контакт • 150 ₽</button>') +
+            : '<button class="btn-main" style="width:auto;padding:12px 18px;font-size:14px" onclick="document.getElementById(\'norvaItemPreviewModal\').style.display=\'none\';openPayModal(\'' + type + '\',\'' + item.id + '\')">Открыть контакт • 50 ₽</button>') +
         '</div>';
       modal.style.display = "flex";
     });
