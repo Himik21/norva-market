@@ -1085,8 +1085,10 @@ renderFeeds = function(){
       if(!item || card.querySelector(".admin-bar")) return;
       const bar = document.createElement("div");
       bar.className = "admin-bar";
-      bar.style.cssText = "display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #4a2626";
-      bar.innerHTML = `<button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ff6b6b;border-color:#5a2828" onclick="adminDeleteItem('${type}','${item.id}')">🗑 Удалить</button><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ffb86c;border-color:#5a4228" onclick="adminBanAuthor('${item.authorEmail || ""}')">🚫 Бан автора</button>`;
+    bar.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #4a2626";
+bar.innerHTML = `<details style="font-size:12px;color:#e5e7eb;background:#1a1212;padding:6px 8px;border-radius:6px"><summary style="cursor:pointer;color:#9ca3af;user-select:none">📄 Подробнее / контакты</summary><div style="margin-top:6px;white-space:pre-wrap;word-break:break-word"><b>Полный текст:</b> ${item.desc || "—"}<br><b>Контакт:</b> ${item.contact || "—"} | <b>Email:</b> ${item.authorEmail || "—"}</div></details><div style="display:flex;gap:8px"><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ff6b6b;border-color:#5a2828" onclick="adminDeleteItem('${type}','${item.id}')">🗑 Удалить</button><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ffb86c;border-color:#5a4228" onclick="adminBanAuthor('${item.authorEmail || ""}')">🚫 Бан автора</button></div>`;
+
+
       card.appendChild(bar);
     });
   });
