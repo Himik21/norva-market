@@ -1085,8 +1085,9 @@ renderFeeds = function(){
       if(!item || card.querySelector(".admin-bar")) return;
       const bar = document.createElement("div");
       bar.className = "admin-bar";
-    bar.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #4a2626";
-bar.innerHTML = `<details style="font-size:12px;color:#e5e7eb;background:#1a1212;padding:6px 8px;border-radius:6px"><summary style="cursor:pointer;color:#9ca3af;user-select:none">📄 Подробнее / контакты</summary><div style="margin-top:6px;white-space:pre-wrap;word-break:break-word"><b>Полный текст:</b> ${item.desc || "—"}<br><b>Контакт:</b> ${item.contact || "—"} | <b>Email:</b> ${item.authorEmail || "—"}</div></details><div style="display:flex;gap:8px"><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ff6b6b;border-color:#5a2828" onclick="adminDeleteItem('${type}','${item.id}')">🗑 Удалить</button><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ffb86c;border-color:#5a4228" onclick="adminBanAuthor('${item.authorEmail || ""}')">🚫 Бан автора</button></div>`;
+    bar.style.cssText = "display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #4a2626";
+bar.innerHTML = `<button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ff6b6b;border-color:#5a2828" onclick="adminDeleteItem('${type}','${item.id}')">🗑 Удалить</button><button class="btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;color:#ffb86c;border-color:#5a4228" onclick="adminBanAuthor('${item.authorEmail || ""}')">🚫 Бан автора</button>`;
+
 
 
       card.appendChild(bar);
@@ -1899,6 +1900,12 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
       inf.appendChild(el("div", "color:#b8ff3b;font-size:12px;font-weight:700", it._lbl + " · " + (it.city || "Россия") + stTxt));
       inf.appendChild(el("div", "color:#fff;font-weight:700;font-size:14px;margin:2px 0", it.title || "Без названия"));
       inf.appendChild(el("div", "color:#a3e635;font-size:13px", "📞 " + (it.contact || "—") + " · Email: " + (it.authorEmail || it.email || "—")));
+var det = document.createElement("details");
+det.style.cssText = "margin-top:6px;font-size:12px;color:#d1d5db;background:#131720;padding:6px 10px;border-radius:6px;border:1px solid #222838";
+det.innerHTML = "<summary style='cursor:pointer;color:#9ca3af;user-select:none'>📄 Текст объявления</summary><div style='margin-top:6px;white-space:pre-wrap;word-break:break-word;line-height:1.4'></div>";
+det.querySelector("div").textContent = it.desc || it.description || "Описание отсутствует";
+inf.appendChild(det);
+
       r.appendChild(inf);
 
       var del = el("button", "padding:7px 12px;border-radius:8px;border:1px solid #5a2828;background:transparent;color:#ff6b6b;cursor:pointer", "🗑️ Удалить");
