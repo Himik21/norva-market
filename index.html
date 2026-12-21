@@ -1446,6 +1446,10 @@ async function loadState(){
       appState.services = (Array.isArray(j.services) ? j.services : Object.values(j.services || {})).filter(Boolean).sort(byNewest);
       appState.orders = (Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {})).filter(Boolean).sort(byNewest);
 appState.payments = (Array.isArray(j.payments) ? j.payments : Object.values(j.payments || {})).filter(Boolean);
+      if(typeof renderFeeds === "function") renderFeeds();
+      if(typeof renderCabinet === "function") renderCabinet();
+      if(typeof renderPayments === "function") renderPayments();
+
 
     }
   }catch(e){}
