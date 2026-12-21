@@ -1640,7 +1640,8 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     var wrap = el("div", "max-width:960px;margin:0 auto");
     wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "💳 История платежей"));
     var me = getUserEmail();
-    var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return !p.email || p.email.toLowerCase() === me; });
+    var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return me && p.email && p.email.toLowerCase() === me; });
+
     if(myPays.length === 0){
       wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (50 ₽) чек появится здесь автоматически."));
     } else {
@@ -1842,6 +1843,8 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
         if(stData && typeof appState !== "undefined"){
           appState.services = Array.isArray(stData.services) ? stData.services : Object.values(stData.services || {}).filter(Boolean);
           appState.orders = Array.isArray(stData.orders) ? stData.orders : Object.values(stData.orders || {}).filter(Boolean);
+appState.payments = Array.isArray(stData.payments) ? stData.payments : Object.values(stData.payments || {}).filter(Boolean);
+
         }
       }
     }catch(e){}
