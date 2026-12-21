@@ -808,7 +808,9 @@ let activePayItem = null;
 
 function isUnlocked(item){
   if(!item) return false;
-  if(currentUser && item.authorEmail === currentUser.email) return true;
+  const me = (currentUser && currentUser.email || "").toLowerCase();
+  if(me && (item.authorEmail || "").toLowerCase() === me) return true;
+  if(me && (appState.payments || []).some(p => String(p.orderId) === String(item.id) && (p.email || "").toLowerCase() === me)) return true;
   return unlockedIds.includes(String(item.id));
 }
 
@@ -877,11 +879,30 @@ async function verifyPendingPayment(){
         unlockedIds.push(String(p.orderId));
         localStorage.setItem("norva_unlocked", JSON.stringify(unlockedIds));
       }
-      const hist = JSON.parse(localStorage.getItem("norva_pay_history") || "[]");
-      hist.unshift({ title: p.title, amount: 50, date: new Date().toLocaleString("ru-RU"), id: p.paymentId });
-      localStorage.setItem("norva_pay_history", JSON.stringify(hist));
+      const payRec = {
+        id: p.paymentId,
+        orderId: String(p.orderId || ""),
+        title: p.title || "Открытие контакта",
+        amount: 50,
+        date: new Date().toLocaleString("ru-RU"),
+        email: (currentUser && currentUser.email) || p.email || "",
+        status: "Оплачено"
+      };
+      if(!Array.isArray(appState.payments)) appState.payments = [];
+      if(!appState.payments.some(x => String(x.id) === String(payRec.id))){
+        appState.payments.unshift(payRec);
+        await fetch(FB_BASE + "/norva_state/payments/" + payRec.id + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payRec)
+        });
+      }
       localStorage.removeItem("norva_pending_pay");
-      alert("Оплата 50 ₽ прошла успешно! Контакт открыт.");
+      if(typeof renderFeeds === "function") renderFeeds();
+      alert("Оплата 50 ₽ прошла успешно! Контакт открыт и чек сохранён в личном кабинете.");
+    }
+  }catch(e){}
+}
     }
   }catch(e){}
 }
@@ -1426,6 +1447,8 @@ async function loadState(){
       const byNewest = (a, b) => (b.ts || parseInt(b.id, 10) || 0) - (a.ts || parseInt(a.id, 10) || 0);
       appState.services = (Array.isArray(j.services) ? j.services : Object.values(j.services || {})).filter(Boolean).sort(byNewest);
       appState.orders = (Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {})).filter(Boolean).sort(byNewest);
+appState.payments = (Array.isArray(j.payments) ? j.payments : Object.values(j.payments || {})).filter(Boolean);
+
     }
   }catch(e){}
 }
