@@ -1639,7 +1639,8 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
 
     var wrap = el("div", "max-width:960px;margin:0 auto");
     wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "💳 История платежей"));
-    var me = getUserEmail();
+    var me = ((typeof currentUser !== "undefined" && currentUser && currentUser.email) || "").toLowerCase();
+
     var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return me && p.email && p.email.toLowerCase() === me; });
 
     if(myPays.length === 0){
