@@ -1633,32 +1633,34 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
     }
     box.appendChild(wrap);
   }
-  function renderPaymentsView(){
-    var main = getActiveMain();
-    main.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); p.style.display = "none"; });
-    var box = document.getElementById("norva-clean-view");
-    if(!box){ box = el("div"); box.id = "norva-clean-view"; main.appendChild(box); }
-    box.style.display = "block";
-    box.innerHTML = "";
+ async function renderPaymentsView(){
+  if(typeof loadState === "function") await loadState();
+  var main = getActiveMain();
+  main.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); p.style.display = "none"; });
+  var box = document.getElementById("norva-clean-view");
+  if(!box){ box = el("div"); box.id = "norva-clean-view"; main.appendChild(box); }
+  box.style.display = "block";
+  box.innerHTML = "";
 
-    var wrap = el("div", "max-width:960px;margin:0 auto");
-    wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "💳 История платежей"));
-    var me = ((typeof currentUser !== "undefined" && currentUser && currentUser.email) || "").toLowerCase();
+  var wrap = el("div", "max-width:960px;margin:0 auto");
+  wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "💳 История платежей"));
+  var me = ((typeof currentUser !== "undefined" && currentUser && currentUser.email) || "").toLowerCase();
 
-    var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return me && p.email && p.email.toLowerCase() === me; });
+  var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return me && p.email && p.email.toLowerCase() === me; });
 
-    if(myPays.length === 0){
-      wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (50 ₽) чек появится здесь автоматически."));
-    } else {
-      myPays.forEach(function(p){
-        var row = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center");
-        row.appendChild(el("div", "color:#fff;font-weight:700", (p.title || "") + " (" + (p.date || "") + ")"));
-        row.appendChild(el("div", "color:#a3e635;font-weight:700", (p.amount || 50) + " ₽ · " + (p.status || "Оплачено")));
-        wrap.appendChild(row);
-      });
-    }
-    box.appendChild(wrap);
+  if(myPays.length === 0){
+    wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (50 ₽) чек появится здесь автоматически."));
+  } else {
+    myPays.forEach(function(p){
+      var row = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center");
+      row.appendChild(el("div", "color:#fff;font-weight:700", (p.title || "") + " (" + (p.date || "") + ")"));
+      row.appendChild(el("div", "color:#a3e635;font-weight:700", (p.amount || 50) + " ₽ • " + (p.status || "Оплачено")));
+      wrap.appendChild(row);
+    });
   }
+  box.appendChild(wrap);
+}
+
 
    window.norvaEditAd = function(type, id){
     var list = (typeof appState !== "undefined" && appState[type]) || [];
