@@ -1276,8 +1276,9 @@ async function editMyAd(type, id){
 
 function renderProfileAndPayments(){
   const pBox = document.getElementById("paymentsList");
-  if(pBox){
-    const hist = JSON.parse(localStorage.getItem("norva_pay_history") || "[]");
+   if(pBox){
+    const me = (currentUser && currentUser.email || "").toLowerCase();
+    const hist = (appState.payments || []).filter(p => me && (p.email || "").toLowerCase() === me);
     pBox.innerHTML = hist.length ? hist.map(h => `
       <div class="box-card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div><div style="font-weight:700">${h.title}</div><div class="mono">${h.date} • ID: ${h.id}</div></div>
@@ -1285,6 +1286,7 @@ function renderProfileAndPayments(){
       </div>
     `).join("") : `<div class="box-card" style="color:var(--muted)">У вас пока нет оплаченных доступов к контактам.</div>`;
   }
+
   const myGrid = document.getElementById("myAdsGrid");
   if(myGrid && currentUser){
     const email = currentUser.email.toLowerCase();
