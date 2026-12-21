@@ -3,7 +3,7 @@ import crypto from 'crypto';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const { amount, description, orderId } = req.body || {};
+    const { amount, description, orderId, email } = req.body || {};
 
     const merchantLogin = process.env.ROBOKASSA_LOGIN;
     const pass1 = process.env.ROBOKASSA_PASS1;
@@ -11,7 +11,8 @@ export default async function handler(req, res) {
 
     const outSum = Number(amount).toFixed(2);
     const invId = Math.floor(100000 + Math.random() * 899999999);
-    const shpOrderId = String(orderId || '');
+    const shpOrderId = String(orderId || '').trim();
+    const shpEmail = String(email || '').trim().toLowerCase();
     const itemName = (description || 'Доступ к контакту заявки').slice(0, 128);
 
     const receiptObj = {
@@ -28,8 +29,12 @@ export default async function handler(req, res) {
     };
     const receiptEncoded = encodeURIComponent(JSON.stringify(receiptObj));
 
-    const signStr = shpOrderId
-      ? `${merchantLogin}:${outSum}:${invId}:${receiptEncoded}:${pass1}:Shp_orderId=${shpOrderId}`
+    const shpPairs = [];
+    if (shpEmail) shpPairs.push(`Shp_email=${shpEmail}`);
+    if (shpOrderId) shpPairs.push(`Shp_orderId=${shpOrderId}`);
+
+    const signStr = shpPairs.length
+      ? `${merchantLogin}:${outSum}:${invId}:${receiptEncoded}:${pass1}:${shpPairs.join(':')}`
       : `${merchantLogin}:${outSum}:${invId}:${receiptEncoded}:${pass1}`;
 
     const signature = crypto.createHash('md5').update(signStr).digest('hex');
@@ -44,6 +49,7 @@ export default async function handler(req, res) {
       Culture: 'ru'
     });
 
+    if (shpEmail) params.append('Shp_email', shpEmail);
     if (shpOrderId) params.append('Shp_orderId', shpOrderId);
     if (isTest === '1') params.append('IsTest', '1');
 
@@ -57,7 +63,7 @@ export default async function handler(req, res) {
         type: 'redirect',
         confirmation_url: paymentUrl
       },
-      metadata: { orderId: shpOrderId }
+      metadata: { orderId: shpOrderId, email: shpEmail }
     });
   } catch (e) {
     return res.status(500).json({ error: e.message });

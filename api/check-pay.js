@@ -25,10 +25,14 @@ export default async function handler(req, res) {
     const orderMatch = xml.match(/<Name>Shp_orderId<\/Name>\s*<Value>([^<]*)<\/Value>/);
     const orderId = orderMatch ? orderMatch[1] : '';
 
+    const emailMatch = xml.match(/<Name>Shp_email<\/Name>\s*<Value>([^<]*)<\/Value>/);
+    const email = emailMatch ? emailMatch[1] : '';
+
     return res.status(200).json({
       paid: isPaid,
       status: isPaid ? 'succeeded' : 'pending',
-      orderId
+      orderId,
+      email
     });
   } catch (e) {
     return res.status(500).json({ error: e.message });

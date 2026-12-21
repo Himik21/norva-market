@@ -717,8 +717,10 @@ async function loadState(){
     const r = await fetch(FB_BASE + "/norva_state.json");
     const j = await r.json();
     if(j){
-      appState.services = Array.isArray(j.services) ? j.services : Object.values(j.services || {});
-      appState.orders = Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {});
+      const byNewest = (a, b) => (Number(b.ts) || parseInt(b.id, 10) || 0) - (Number(a.ts) || parseInt(a.id, 10) || 0);
+      appState.services = (Array.isArray(j.services) ? j.services : Object.values(j.services || {})).filter(Boolean).sort(byNewest);
+      appState.orders = (Array.isArray(j.orders) ? j.orders : Object.values(j.orders || {})).filter(Boolean).sort(byNewest);
+      appState.payments = (Array.isArray(j.payments) ? j.payments : Object.values(j.payments || {})).filter(Boolean);
     }
   }catch(e){}
 }
@@ -863,42 +865,102 @@ async function startYookassaPay(){
   btn.textContent = "Оплатить 50 ₽ через Robokassa↗";
 }
 
-async function verifyPendingPayment(){
-  const raw = localStorage.getItem("norva_pending_pay");
-  if(!raw) return;
+async function startYookassaPay(){
+  const err = document.getElementById("payErr");
+  if(!document.getElementById("payAgree").checked){
+    err.textContent = "Подтвердите согласие с условиями оферты.";
+    return;
+  }
+  if(!activePayItem) return;
+  const btn = document.getElementById("payConfirmBtn");
+  btn.disabled = true;
+  btn.textContent = "Создаём платёж...";
+  const buyerEmail = (currentUser && currentUser.email) || "";
   try{
-    const p = JSON.parse(raw);
+    const res = await fetch("/api/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: 50,
+        description: "Доступ к контакту: " + activePayItem.title,
+        returnUrl: window.location.origin + window.location.pathname,
+        orderId: activePayItem.id,
+        email: buyerEmail
+      })
+    });
+    const data = await res.json();
+    if(data.confirmation && data.confirmation.confirmation_url){
+      localStorage.setItem("norva_pending_pay", JSON.stringify({
+        paymentId: data.id,
+        orderId: String(activePayItem.id),
+        title: activePayItem.title,
+        email: buyerEmail
+      }));
+      window.location.href = data.confirmation.confirmation_url;
+    } else {
+      err.textContent = "Ошибка Robokassa: " + (data.description || data.error || "проверьте ключи на сервере");
+    }
+  }catch(e){
+    err.textContent = "Оплата через Robokassa работает после загрузки сайта на сервер.";
+  }
+  btn.disabled = false;
+  btn.textContent = "Оплатить 50 ₽ через Robokassa ↗";
+}
+
+async function verifyPendingPayment(){
+  const params = new URLSearchParams(window.location.search);
+  const urlInvId = params.get("InvId") || params.get("invId") || "";
+  const raw = localStorage.getItem("norva_pending_pay");
+  if(!raw && !urlInvId) return;
+
+  let p = {};
+  try{ p = raw ? JSON.parse(raw) : {}; }catch(e){}
+  const paymentId = urlInvId || p.paymentId;
+  if(!paymentId) return;
+
+  try{
     const res = await fetch("/api/check-pay", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ paymentId: p.paymentId })
+      body: JSON.stringify({ paymentId })
     });
     const data = await res.json();
     if(data.paid){
-      if(!unlockedIds.includes(String(p.orderId))){
-        unlockedIds.push(String(p.orderId));
+      const orderId = String(data.orderId || p.orderId || "");
+      const buyerEmail = ((currentUser && currentUser.email) || data.email || p.email || "").trim().toLowerCase();
+
+      if(orderId && !unlockedIds.includes(orderId)){
+        unlockedIds.push(orderId);
         localStorage.setItem("norva_unlocked", JSON.stringify(unlockedIds));
       }
+
+      const foundItem = [...(appState.services || []), ...(appState.orders || [])].find(x => x && String(x.id) === orderId);
       const payRec = {
-        id: p.paymentId,
-        orderId: String(p.orderId || ""),
-        title: p.title || "Открытие контакта",
+        id: String(paymentId),
+        orderId: orderId,
+        title: p.title || (foundItem && foundItem.title) || "Открытие контакта",
         amount: 50,
         date: new Date().toLocaleString("ru-RU"),
-        email: (currentUser && currentUser.email) || p.email || "",
+        email: buyerEmail,
         status: "Оплачено"
       };
+
       if(!Array.isArray(appState.payments)) appState.payments = [];
       if(!appState.payments.some(x => String(x.id) === String(payRec.id))){
         appState.payments.unshift(payRec);
-        await fetch(FB_BASE + "/norva_state/payments/" + payRec.id + ".json", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payRec)
-        });
       }
+      await fetch(FB_BASE + "/norva_state/payments/" + payRec.id + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payRec)
+      });
+
       localStorage.removeItem("norva_pending_pay");
+      if(urlInvId && window.history && window.history.replaceState){
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
       if(typeof renderFeeds === "function") renderFeeds();
+      if(typeof renderProfileAndPayments === "function") renderProfileAndPayments();
       alert("Оплата 50 ₽ прошла успешно! Контакт открыт и чек сохранён в личном кабинете.");
     }
   }catch(e){}
@@ -958,7 +1020,8 @@ renderShell = function(){
   renderFeeds();
 };
 
-verifyPendingPayment().then(() => loadState().then(() => checkSession()));
+loadState().then(() => verifyPendingPayment()).then(() => checkSession());
+
 let isAdminMode = sessionStorage.getItem("norva_admin") === "1";
 let bannedEmails = [];
 
