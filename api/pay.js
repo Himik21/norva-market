@@ -39,6 +39,7 @@ export default async function handler(req, res) {
       OutSum: outSum,
       InvId: String(invId),
       Description: itemName,
+      Receipt: receiptEncoded,
       SignatureValue: signature,
       Culture: 'ru'
     });
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
     if (isTest === '1') params.append('IsTest', '1');
 
     const gateway = 'https://' + 'auth.robokassa.ru/Merchant/Index.aspx?';
-    const paymentUrl = `${gateway}${params.toString()}&Receipt=${receiptEncoded}`;
+    const paymentUrl = gateway + params.toString();
 
     return res.status(200).json({
       id: String(invId),
