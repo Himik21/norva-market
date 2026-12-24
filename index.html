@@ -115,10 +115,13 @@ button{cursor:pointer}
 }
 
 /* Сдвиг плашки платежа и корзина */
-.pay-swipe-wrap{position:relative;overflow:hidden;border-radius:12px;margin-bottom:10px;background:#3a1618;border:1px solid #2b3245;user-select:none}
+html,body,.main-area,#norva-clean-view{max-width:100%;overflow-x:hidden}
+.pay-swipe-wrap{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;margin-bottom:10px;background:#3a1618;border:1px solid #2b3245;user-select:none}
 .pay-swipe-del{position:absolute;top:0;right:0;bottom:0;width:72px;background:#dc2626;color:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;z-index:1;transition:background .15s}
 .pay-swipe-del:hover{background:#ef4444}
-.pay-swipe-front{position:relative;z-index:2;background:#131720;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:transform .24s cubic-bezier(.22,.8,.36,1)}
+.pay-swipe-front{position:relative;z-index:2;width:100%;max-width:100%;background:#131720;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;transition:transform .24s cubic-bezier(.22,.8,.36,1)}
+.pay-swipe-front > div:first-child{flex:1;min-width:0;overflow:hidden}
+.pay-swipe-front > div:last-child{flex-shrink:0}
 .pay-swipe-wrap.is-swiped .pay-swipe-front{transform:translateX(-72px)}
 .status-pill-wait{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(239,68,68,.15);color:#ff6b6b;border:1px solid rgba(239,68,68,.45);white-space:nowrap}
 .status-pill-ok{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.45);white-space:nowrap}
