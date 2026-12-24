@@ -114,7 +114,16 @@ button{cursor:pointer}
   color: #a3e635;
 }
 
+/* Сдвиг плашки платежа и корзина */
+.pay-swipe-wrap{position:relative;overflow:hidden;border-radius:12px;margin-bottom:10px;background:#3a1618;border:1px solid #2b3245;user-select:none}
+.pay-swipe-del{position:absolute;top:0;right:0;bottom:0;width:72px;background:#dc2626;color:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;z-index:1;transition:background .15s}
+.pay-swipe-del:hover{background:#ef4444}
+.pay-swipe-front{position:relative;z-index:2;background:#131720;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:transform .24s cubic-bezier(.22,.8,.36,1)}
+.pay-swipe-wrap.is-swiped .pay-swipe-front{transform:translateX(-72px)}
+.status-pill-wait{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(239,68,68,.15);color:#ff6b6b;border:1px solid rgba(239,68,68,.45);white-space:nowrap}
+.status-pill-ok{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(163,230,53,.15);color:#a3e635;border:1px solid rgba(163,230,53,.45);white-space:nowrap}
 </style>
+
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><link rel="icon" type="image/svg+xml" href="favicon.svg">
 
 
@@ -737,6 +746,58 @@ function initCitySelects(){
   if(sel) sel.innerHTML = CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
 }
 
+function norvaPlayShirk(){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    const ctx = new Ctx();
+    const dur = 0.24;
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i = 0; i < data.length; i++){
+      const env = Math.sin((i / data.length) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * 0.22;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1800, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + dur);
+    filter.Q.value = 1.4;
+    src.connect(filter);
+    filter.connect(ctx.destination);
+    src.start();
+    src.onended = () => ctx.close().catch(()=>{});
+  }catch(e){}
+}
+
+function norvaAskConfirm({ title, text, previewHtml = "", okText = "ОК", cancelText = "Нет", danger = false }){
+  return new Promise(resolve => {
+    const old = document.getElementById("norva-confirm-modal");
+    if(old) old.remove();
+    const modal = document.createElement("div");
+    modal.id = "norva-confirm-modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px";
+    modal.innerHTML = `
+      <div style="background:#131720;border:1px solid ${danger ? "#5a2828" : "#303a2c"};border-radius:16px;max-width:480px;width:100%;padding:22px;color:#f4f5ef;box-shadow:0 20px 50px rgba(0,0,0,.7)">
+        <h3 style="margin:0 0 10px;font-size:18px;color:${danger ? "#ff6b6b" : "#b8ff3b"}">${title}</h3>
+        ${text ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#cbd5e1">${text}</p>` : ""}
+        ${previewHtml ? `<div style="background:#0d1017;border:1px solid #252c23;border-radius:12px;padding:14px;margin-bottom:16px;max-height:46vh;overflow-y:auto">${previewHtml}</div>` : ""}
+        <div style="display:flex;gap:10px">
+          <button id="nConfOk" style="flex:1;padding:12px;border-radius:10px;border:none;font-weight:800;font-size:14px;cursor:pointer;background:${danger ? "#dc2626" : "#b8ff35"};color:${danger ? "#fff" : "#11150c"}">${okText}</button>
+          ${cancelText ? `<button id="nConfNo" style="flex:1;padding:12px;border-radius:10px;border:1px solid #2b3245;background:transparent;color:#9aa3b2;font-weight:700;font-size:14px;cursor:pointer">${cancelText}</button>` : ""}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const close = (val) => { modal.remove(); resolve(val); };
+    modal.querySelector("#nConfOk").onclick = () => close(true);
+    const noBtn = modal.querySelector("#nConfNo");
+    if(noBtn) noBtn.onclick = () => close(false);
+  });
+}
+
 async function publishItem(){
   const title = document.getElementById("pubTitle").value.trim();
   const city = document.getElementById("pubCity").value;
@@ -745,24 +806,41 @@ async function publishItem(){
   const desc = document.getElementById("pubDesc").value.trim();
   const contact = document.getElementById("pubContact").value.trim();
   const msg = document.getElementById("pubMsg");
+  msg.textContent = "";
 
   if(!title || !desc || !contact){
-  msg.style.color = "#ff6b6b";
-  msg.textContent = "Заполните заголовок, описание и контакт для связи.";
-  return;
-}
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Заполните заголовок, описание и контакт для связи.";
+    return;
+  }
 
-const fullText = (title + " " + desc).toLowerCase();
-const numWord = "(\\d+|нол[ья]|нул[ья]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот)";
-const wordsPhoneRegex = new RegExp(`(${numWord}[\\s,\\.-]+){3,}${numWord}`, "i");
-if(/(@[a-z0-9_]{3,}|https?:\/\/|t\.me|vk\.com|wa\.me|телеграм|тг\b|ватсап|вотсап|вайбер|вконтакте|вк\b|пиши(те)? в макс|(\+7|8|7)[\s\-\(\)]*\d{3}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}|\d{7,})/.test(fullText) || wordsPhoneRegex.test(fullText)){
-  msg.style.color = "#ff6b6b";
-  msg.textContent = "Нельзя указывать телефоны (в том числе прописью), ссылки, мессенджеры и @ники в описании. Укажите их только в поле контактов.";
-  return;
-}
+  const fullText = (title + " " + desc).toLowerCase();
+  const numWord = "(\\d+|нол[ья]|нул[ья]|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот)";
+  const wordsPhoneRegex = new RegExp(`(${numWord}[\\s,\\.-]+){3,}${numWord}`, "i");
+  if(/(@[a-z0-9_]{3,}|https?:\/\/|t\.me|vk\.com|wa\.me|телеграм|тг\b|ватсап|вотсап|вайбер|вконтакте|вк\b|пиши(те)? в макс|(\+7|8|7)[\s\-\(\)]*\d{3}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}|\d{7,})/.test(fullText) || wordsPhoneRegex.test(fullText)){
+    msg.style.color = "#ff6b6b";
+    msg.textContent = "Нельзя указывать телефоны (в том числе прописью), ссылки, мессенджеры и @ники в описании. Укажите их только в поле контактов.";
+    return;
+  }
 
+  const previewHtml = `
+    <div style="font-size:11px;color:#b8ff35;font-weight:700;margin-bottom:4px">${createMode === "order" ? "ЗАКАЗ" : "УСЛУГА"} · ${city} · ${category}</div>
+    <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:8px">${title.replace(/</g,"&lt;")}</div>
+    <div style="font-size:13px;color:#cbd5e1;white-space:pre-wrap;line-height:1.5;margin-bottom:10px">${desc.replace(/</g,"&lt;")}</div>
+    <div style="font-size:12px;color:#9aa3b2;border-top:1px solid #252c23;padding-top:8px">Цена: <b style="color:#b8ff35">${price ? price + " ₽" : "Договорная"}</b> · Контакт: <b style="color:#fff">${contact.replace(/</g,"&lt;")}</b></div>
+  `;
 
-   const uid = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  const confirmed = await norvaAskConfirm({
+    title: "Проверьте ваше объявление",
+    text: "Убедитесь, что всё заполнено верно, перед отправкой на проверку:",
+    previewHtml,
+    okText: "ОК, отправить ↗",
+    cancelText: "Нет, исправить"
+  });
+
+  if(!confirmed) return;
+
+  const uid = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
   const item = {
     id: uid,
     ts: Date.now(),
@@ -771,35 +849,35 @@ if(/(@[a-z0-9_]{3,}|https?:\/\/|t\.me|vk\.com|wa\.me|телеграм|тг\b|в�
     seller: currentUser.name,
     date: new Date().toLocaleDateString("ru-RU"),
     moderated: "pending"
-
-};
+  };
 
   const targetList = createMode === "order" ? "orders" : "services";
   appState[targetList].unshift(item);
 
-    try{
+  try{
     await fetch(`${FB_BASE}/norva_state/${targetList}.json`, {
       method: "PUT",
       body: JSON.stringify(appState[targetList])
     });
   }catch(e){}
 
-
-
-  msg.style.color = "var(--lime)";
-  msg.textContent = createMode === "order" ? "Заказ опубликован в раздел «Свежие заказы»!" : "Услуга опубликована в раздел «Услуги»!";
   document.getElementById("pubTitle").value = "";
   document.getElementById("pubDesc").value = "";
   document.getElementById("pubPrice").value = "";
-  document.getElementById("pubPrice").value = "";
+  document.getElementById("pubContact").value = "";
   pendingImgData = "";
   const fInp = document.getElementById("pubImgFile"); if(fInp) fInp.value = "";
   const fPrv = document.getElementById("pubImgPreview"); if(fPrv) fPrv.style.display = "none";
+
   renderFeeds();
-if(typeof renderProfileAndPayments === "function") renderProfileAndPayments();
+  if(typeof renderProfileAndPayments === "function") renderProfileAndPayments();
 
-
-
+  await norvaAskConfirm({
+    title: "⏳ Объявление на проверке",
+    text: "Мы получили вашу заявку. Обычно модерация занимает до 15–30 минут — сразу после проверки объявление появится в общем списке. Статус можно смотреть в Личном кабинете.",
+    okText: "Понятно",
+    cancelText: ""
+  });
 }
 
 let pageServices = 1, pageOrders = 1;
@@ -1664,26 +1742,45 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
       wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#9aa3b2", "У вас пока нет размещённых объявлений. Нажмите «+ Разместить объявление», чтобы добавить первое."));
     } else {
       mine.forEach(function(m){
-        var card = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap");
-        var info = el("div", "flex:1;min-width:220px");
+        var card = el("div", "position:relative;background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap");
+
+        var isApproved = (m.moderated === "approved");
+        var stBadge = el("span", "");
+        stBadge.className = isApproved ? "status-pill-ok" : "status-pill-wait";
+        stBadge.style.cssText = "position:absolute;top:12px;right:12px";
+        stBadge.textContent = isApproved ? "✅ Размещено" : "⛔ На проверке";
+        card.appendChild(stBadge);
+
+        var info = el("div", "flex:1;min-width:220px;padding-right:115px");
         info.appendChild(el("div", "font-size:12px;color:#b8ff3b;font-weight:700", m._label + " · " + (m.city || "Россия")));
         info.appendChild(el("div", "font-size:17px;font-weight:700;color:#fff;margin:4px 0", m.title || "Без названия"));
         info.appendChild(el("div", "color:#b0b8c5;font-size:14px;margin-bottom:6px", m.desc || ""));
         info.appendChild(el("div", "color:#9aa3b2;font-size:13px", "Цена: " + (m.price ? m.price + " ₽" : "Договорная") + " · Контакт: " + (m.contact || "—")));
         card.appendChild(info);
 
-        var btns = el("div", "display:flex;gap:8px");
+        var btns = el("div", "display:flex;gap:8px;margin-top:8px");
         var editB = el("button", "padding:8px 12px;border-radius:8px;border:1px solid #3a5214;background:transparent;color:#b8ff3b;cursor:pointer", "✏️ Редактировать");
         editB.onclick = function(){ window.norvaEditAd(m._t, m.id); };
         var delB = el("button", "padding:8px 12px;border-radius:8px;border:1px solid #5a2828;background:transparent;color:#ff6b6b;cursor:pointer", "🗑️ Удалить");
-        delB.onclick = function(){ if(confirm("Удалить это объявление с сайта?")) window.norvaDeleteAd(m._t, m.id); };
+        delB.onclick = async function(){
+          var ok = await norvaAskConfirm({
+            title: "Удалить объявление?",
+            text: "Объявление «" + (m.title || "") + "» будет удалено навсегда без возможности восстановления.",
+            okText: "ОК, удалить",
+            cancelText: "Отмена",
+            danger: true
+          });
+          if(ok){
+            norvaPlayShirk();
+            window.norvaDeleteAd(m._t, m.id);
+          }
+        };
         btns.appendChild(editB);
         btns.appendChild(delB);
         card.appendChild(btns);
         wrap.appendChild(card);
       });
     }
-
     wrap.appendChild(el("h3", "color:#fff;margin:20px 0 12px;font-size:16px", "🛠 Принятые заказы (В работе)"));
     var taken = allOrders.filter(function(o){ return o && o.takenBy && email && o.takenBy.toLowerCase() === email; });
     if(taken.length === 0){
@@ -1708,23 +1805,87 @@ function logout(){ localStorage.removeItem("norva_user"); location.reload(); }
   box.innerHTML = "";
 
   var wrap = el("div", "max-width:960px;margin:0 auto");
-  wrap.appendChild(el("h2", "color:#fff;margin-bottom:14px", "💳 История платежей"));
-  var me = ((typeof currentUser !== "undefined" && currentUser && currentUser.email) || "").toLowerCase();
+  wrap.appendChild(el("h2", "color:#fff;margin-bottom:6px", "💳 История платежей"));
+  wrap.appendChild(el("div", "color:#8e9689;font-size:12px;margin-bottom:14px", "Нажмите на плашку или смахните её влево, чтобы удалить запись об оплате"));
 
-  var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return me && p.email && p.email.toLowerCase() === me; });
+  var me = ((typeof currentUser !== "undefined" && currentUser && currentUser.email) || getUserEmail() || "").toLowerCase();
+  var myPays = ((typeof appState !== "undefined" && appState.payments) || []).filter(function(p){ return me && p && p.email && p.email.toLowerCase() === me; });
 
   if(myPays.length === 0){
     wrap.appendChild(el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:16px;color:#94a3b8", "Оплаченных операций пока нет. После оплаты открытия контакта (50 ₽) чек появится здесь автоматически."));
   } else {
     myPays.forEach(function(p){
-      var row = el("div", "background:#131720;border:1px solid #2b3245;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center");
-      row.appendChild(el("div", "color:#fff;font-weight:700", (p.title || "") + " (" + (p.date || "") + ")"));
-      row.appendChild(el("div", "color:#a3e635;font-weight:700", (p.amount || 50) + " ₽ • " + (p.status || "Оплачено")));
-      wrap.appendChild(row);
+      var swWrap = el("div", "");
+      swWrap.className = "pay-swipe-wrap";
+
+      var delBtn = el("button", "", "🗑️");
+      delBtn.className = "pay-swipe-del";
+      delBtn.title = "Удалить запись";
+
+      var front = el("div", "");
+      front.className = "pay-swipe-front";
+
+      var leftCol = el("div", "flex:1;min-width:0");
+      leftCol.appendChild(el("div", "color:#fff;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap", p.title || "Открытие контакта"));
+      leftCol.appendChild(el("div", "color:#8e9689;font-size:11px;margin-top:3px", (p.date || "") + (p.id ? " · ID: " + p.id : "")));
+      front.appendChild(leftCol);
+
+      front.appendChild(el("div", "color:#a3e635;font-weight:800;font-size:14px;white-space:nowrap", (p.amount || 50) + " ₽ • " + (p.status || "Оплачено")));
+
+      var startX = 0;
+      front.addEventListener("touchstart", function(ev){
+        if(ev.touches && ev.touches[0]) startX = ev.touches[0].clientX;
+      }, { passive: true });
+      front.addEventListener("touchend", function(ev){
+        if(!ev.changedTouches || !ev.changedTouches[0]) return;
+        var dx = ev.changedTouches[0].clientX - startX;
+        if(dx < -35){
+          document.querySelectorAll(".pay-swipe-wrap.is-swiped").forEach(function(elW){ if(elW !== swWrap) elW.classList.remove("is-swiped"); });
+          swWrap.classList.add("is-swiped");
+        } else if(dx > 35){
+          swWrap.classList.remove("is-swiped");
+        }
+      }, { passive: true });
+
+      front.onclick = function(){
+        var wasOpen = swWrap.classList.contains("is-swiped");
+        document.querySelectorAll(".pay-swipe-wrap.is-swiped").forEach(function(elW){ elW.classList.remove("is-swiped"); });
+        if(!wasOpen) swWrap.classList.add("is-swiped");
+      };
+
+      delBtn.onclick = async function(ev){
+        ev.stopPropagation();
+        var ok = await norvaAskConfirm({
+          title: "Удалить запись о платеже?",
+          text: "Вы действительно хотите удалить историю этого платежа безвозвратно?",
+          okText: "Да",
+          cancelText: "Нет",
+          danger: true
+        });
+        if(!ok){
+          swWrap.classList.remove("is-swiped");
+          return;
+        }
+        norvaPlayShirk();
+        if(Array.isArray(appState.payments)){
+          appState.payments = appState.payments.filter(function(item){ return !(item && String(item.id) === String(p.id)); });
+        }
+        try{
+          if(p.id){
+            await fetch(FB_BASE + "/norva_state/payments/" + encodeURIComponent(String(p.id)) + ".json", { method: "DELETE" });
+          }
+        }catch(e){}
+        renderPaymentsView();
+      };
+
+      swWrap.appendChild(delBtn);
+      swWrap.appendChild(front);
+      wrap.appendChild(swWrap);
     });
   }
   box.appendChild(wrap);
 }
+
 
 
    window.norvaEditAd = function(type, id){
