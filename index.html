@@ -2188,8 +2188,8 @@ ensureAdminNavBtn();
   };
 
   async function revealPaidContacts(){
-    const me = (window.currentUser && currentUser.email || "").trim().toLowerCase();
-    if(!me || !window.appState) return;
+    const me = (typeof currentUser !== "undefined" && currentUser && currentUser.email || "").trim().toLowerCase();
+    if(!me || !appState) return;
     const all = [...(appState.services || []), ...(appState.orders || [])];
     let changed = false;
     for(const item of all){
