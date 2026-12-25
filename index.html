@@ -36,8 +36,7 @@ button{cursor:pointer}
 .auth-right{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#293c16 0,#121911 45%,#080a08 80%)}
 .sphere-wrap{position:relative;width:460px;height:360px;display:grid;place-items:center;margin-bottom:28px;max-width:100%}
 .sphere{position:relative;z-index:2;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#e0ffad 0,#9fd933 8%,#486c1d 34%,#18250e 65%,#080a08 79%);box-shadow:inset -28px -24px 60px #000b,0 0 90px #9eea2535}
-}
-}
+
 .promo-card{text-align:center;max-width:420px;z-index:2}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid #334322;background:#131a0c;border-radius:99px;color:var(--lime);font-size:11px;margin-bottom:16px}
 .led{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
@@ -415,16 +414,7 @@ async function sendLoginCode(){
     return;
   }
   pendingEmail = email;
-  if(email === "test@norva-market.ru"){
-    authToken = "TEST";
-    document.getElementById("targetEmailText").textContent = email;
-    document.getElementById("stepEmail").style.display = "none";
-    document.getElementById("stepCode").style.display = "block";
-    document.getElementById("loginCodeInput").value = "";
-    document.getElementById("loginCodeInput").focus();
-    return;
-  }
-
+ 
   btn.disabled = true;
   btn.textContent = "Отправляем код...";
   try{
@@ -458,7 +448,7 @@ async function verifyLoginCode(){
   const val = document.getElementById("loginCodeInput").value.trim();
   const err = document.getElementById("codeErr");
   const cfToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
-  const isTestMod = (pendingEmail && pendingEmail.trim().toLowerCase() === "test@norva-market.ru" && String(val).trim() === "7777");
+  const isTestMod = false;
 
  
 
@@ -2408,6 +2398,117 @@ ensureAdminNavBtn();
   })();
 })();
 
+</script>
+<script>
+(function(){
+  const hasContacts = txt => /(@[a-z0-9_]{3,}|https?:\/\/|t\.me|vk\.com|wa\.me|телеграм|тг\b|ватсап|вотсап|вайбер|вконтакте|вк\b|пиши(те)? в макс|(\+7|8|7)[\s\-\(\)]*\d{3}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}|\d{7,})/i.test(txt);
+
+  // 1. Защита при редактировании объявления
+  const origEdit = window.norvaEditAd;
+  if(typeof origEdit === "function"){
+    window.norvaEditAd = function(type, id){
+      origEdit.apply(this, arguments);
+      const modal = document.getElementById("norva-edit-modal");
+      if(!modal) return;
+      const saveBtn = modal.querySelector("button");
+      const oldClick = saveBtn.onclick;
+      saveBtn.onclick = async function(){
+        const title = modal.querySelectorAll("input")[0]?.value || "";
+        const desc = modal.querySelector("textarea")?.value || "";
+        if(hasContacts(title + " " + desc)){
+          alert("Нельзя указывать телефоны, ссылки и @ники в заголовке или описании!");
+          return;
+        }
+        const item = (appState[type] || []).find(x => String(x.id) === String(id));
+        if(item) item.moderated = "pending";
+        await oldClick.apply(this, arguments);
+      };
+    };
+  }
+
+  // 2. Плашка от фишинга в окне оплаты 50 ₽
+  const payBox = document.querySelector("#payModal .modal-box");
+  if(payBox && !payBox.querySelector(".norva-pay-safe")){
+    const note = document.createElement("div");
+    note.className = "norva-pay-safe";
+    note.style.cssText = "margin-top:12px;padding:10px;border-radius:10px;background:rgba(184,255,53,.07);border:1px solid rgba(184,255,53,.25);font-size:11px;color:#b4bbb0;line-height:1.45";
+    note.innerHTML = "🔒 Оплата проходит строго через шлюз <b>Robokassa</b> на домене <b>norva-market.ru</b>. Администрация никогда не просит переводы на карту.";
+    payBox.appendChild(note);
+  }
+
+  // 3. Плашка от фишинга в Личном кабинете
+  const origClean = window.renderCleanCabinet;
+  if(typeof origClean === "function"){
+    window.renderCleanCabinet = function(){
+      origClean.apply(this, arguments);
+      const wrap = document.querySelector("#norva-clean-view > div");
+      if(wrap && !wrap.querySelector(".norva-cab-safe")){
+        const warn = document.createElement("div");
+        warn.className = "norva-cab-safe";
+        warn.style.cssText = "background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;color:#fde68a;margin-bottom:16px";
+        warn.innerHTML = "🛡️ <b>Безопасность NØRVA:</b> Администрация <b>никогда</b> не пишет мастерам в Telegram или MAX со ссылками на «проверку» или «оплату». Все письма приходят только с <b>norva.market@mail.ru</b>.";
+        wrap.insertBefore(warn, wrap.children[2] || null);
+      }
+    };
+  }
+})();
+</script>
+<script>
+(function(){
+  const origFetch = window.fetch;
+  window.fetch = async function(url, opts){
+    if(typeof url === "string" && url.includes("/norva_state/") && opts && opts.method === "PUT" && opts.body){
+      try{
+        const parsed = JSON.parse(opts.body);
+        if(Array.isArray(parsed)){
+          for(const item of parsed){
+            if(item && item.id && item.contact && item.contact !== "HIDDEN"){
+              await origFetch("/api/secure-contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "save",
+                  adId: item.id,
+                  contact: item.contact,
+                  authorEmail: item.authorEmail
+                })
+              });
+              item.contact = "HIDDEN";
+            }
+          }
+          opts.body = JSON.stringify(parsed);
+        }
+      }catch(e){}
+    }
+    return origFetch.apply(this, arguments);
+  };
+
+  async function revealPaidContacts(){
+    const me = (window.currentUser && currentUser.email || "").trim().toLowerCase();
+    if(!me || !window.appState) return;
+    const all = [...(appState.services || []), ...(appState.orders || [])];
+    let changed = false;
+    for(const item of all){
+      if(item && item.contact === "HIDDEN" && typeof isUnlocked === "function" && isUnlocked(item)){
+        try{
+          const r = await origFetch("/api/secure-contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "get", adId: item.id, buyerEmail: me })
+          });
+          const d = await r.json();
+          if(d.ok && d.contact){
+            item.contact = d.contact;
+            changed = true;
+          }
+        }catch(e){}
+      }
+    }
+    if(changed && typeof renderFeeds === "function") renderFeeds();
+  }
+
+  setInterval(revealPaidContacts, 3000);
+})();
 </script>
 
 </body>
