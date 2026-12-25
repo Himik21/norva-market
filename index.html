@@ -930,6 +930,13 @@ async function publishItem(){
 
   renderFeeds();
   if(typeof renderProfileAndPayments === "function") renderProfileAndPayments();
+  fetch("/api/notify-max", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: `⏳ <b>Новое объявление на проверку!</b>\nТип: ${createMode === "order" ? "Заказ" : "Услуга"}\nГород: ${city}\nЗаголовок: ${title}\nЦена: ${price ? price + " ₽" : "Договорная"}\nАвтор: ${currentUser.email}`
+    })
+  }).catch(()=>{});
 
   await norvaAskConfirm({
     title: "⏳ Объявление на проверке",
