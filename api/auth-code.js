@@ -87,7 +87,9 @@ export default async function handler(req, res) {
             <h2 style="margin:0 0 12px;color:#b8ff35">NØRVA.</h2>
             <p style="font-size:14px;color:#cbd5e1">Ваш одноразовый код для входа на платформу:</p>
             <div style="font-size:32px;font-weight:800;letter-spacing:6px;padding:16px;background:#182310;border:1px solid #3a4f24;border-radius:12px;text-align:center;color:#b8ff35;margin:16px 0">${generatedCode}</div>
-            <p style="font-size:12px;color:#9ba397">Код действителен 10 минут (до ${timeStr}). Если вы не запрашивали код, просто проигнорируйте это письмо.</p>
+           <p style="font-size:12px;color:#9ba397">Код действителен 10 минут (до ${timeStr}). Если вы не запрашивали код, просто проигнорируйте это письмо.</p>
+<p style="font-size:11px;color:#fde68a;margin-top:12px;padding-top:10px;border-top:1px solid #252c23">🛡️ Никому не сообщайте этот код. Администрация NØRVA никогда не запрашивает коды и не пишет в мессенджерах от имени поддержки.</p>
+
           </div>
         `
       });
