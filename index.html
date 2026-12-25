@@ -2166,7 +2166,7 @@ ensureAdminNavBtn();
         const parsed = JSON.parse(opts.body);
         if(Array.isArray(parsed)){
           for(const item of parsed){
-            if(item && item.id && item.contact && item.contact !== "HIDDEN"){
+            if(item && item.id && item.contact && item.contact !== "HIDDEN" && item.contact !== "⏳ Загрузка контакта..."){
               await origFetch("/api/secure-contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -2193,7 +2193,8 @@ ensureAdminNavBtn();
     const all = [...(appState.services || []), ...(appState.orders || [])];
     let changed = false;
     for(const item of all){
-      if(item && item.contact === "HIDDEN" && typeof isUnlocked === "function" && isUnlocked(item)){
+      if(item && (item.contact === "HIDDEN" || item.contact === "⏳ Загрузка контакта...") && typeof isUnlocked === "function" && isUnlocked(item)){
+        item.contact = "⏳ Загрузка контакта...";
         try{
           const r = await origFetch("/api/secure-contact", {
             method: "POST",
@@ -2208,10 +2209,14 @@ ensureAdminNavBtn();
         }catch(e){}
       }
     }
-    if(changed && typeof renderFeeds === "function") renderFeeds();
+    if(changed){
+      if(typeof renderFeeds === "function") renderFeeds();
+      const cv = document.getElementById("norva-clean-view");
+      if(cv && cv.style.display === "block" && typeof renderCleanCabinet === "function") renderCleanCabinet();
+    }
   }
 
-  setInterval(revealPaidContacts, 3000);
+  setInterval(revealPaidContacts, 1200);
 })();
 </script>
 
