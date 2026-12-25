@@ -201,7 +201,63 @@ html,body,.main-area,#norva-clean-view{max-width:100%;overflow-x:hidden}
               </g>
             </g>
           </svg>
-          <div class="sphere"></div>
+          <div class="sphere" id="nEarth3d" style="overflow:hidden;position:relative;background:radial-gradient(circle at 32% 30%,#1a4a24 0%,#091f10 62%,#020804 100%);box-shadow:inset -28px -22px 54px rgba(0,0,0,.92),0 0 60px rgba(184,255,53,.32)"></div>
+<script>
+(function(){
+  const box = document.getElementById("nEarth3d");
+  if(!box) return;
+  const cdn = ["https:/", "cdn.jsdelivr.net", "npm"].join("/");
+  const s = document.createElement("script");
+  s.src = [cdn, "three@0.128.0", "build", "three.min.js"].join("/");
+  s.onload = function(){
+    const w = box.clientWidth || 220, h = box.clientHeight || 220;
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    cam.position.z = 2.8;
+    const ren = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    ren.setSize(w, h);
+    box.appendChild(ren.domElement);
+
+    const imgBase = [cdn, "three-globe", "example", "img"].join("/");
+    const ld = new THREE.TextureLoader();
+    ld.setCrossOrigin("anonymous");
+    const mapT = ld.load(imgBase + "/earth-blue-marble.jpg");
+    const bmpT = ld.load(imgBase + "/earth-topology.png");
+
+    const grp = new THREE.Group();
+    grp.rotation.z = 0.35;
+    scene.add(grp);
+
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 64, 64),
+      new THREE.MeshPhongMaterial({
+        map: mapT,
+        bumpMap: bmpT,
+        bumpScale: 0.045,
+        color: new THREE.Color(0xb8ff66),
+        emissive: new THREE.Color(0x071a09),
+        shininess: 16
+      })
+    );
+    mesh.rotation.y = 4.1;
+    grp.add(mesh);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 1.55);
+    sun.position.set(4, 2.2, 3.5);
+    scene.add(sun);
+    scene.add(new THREE.AmbientLight(0x1f3d24, 0.75));
+
+    (function loop(){
+      requestAnimationFrame(loop);
+      mesh.rotation.y += 0.0032;
+      ren.render(scene, cam);
+    })();
+  };
+  document.head.appendChild(s);
+})();
+</script>
+
           <svg viewBox="0 0 460 360" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none">
             <g transform="translate(230,180) rotate(-30)">
               <path id="orbFront1" d="M 215,0 A 215,42 0 1,1 -215,0" fill="none" stroke="#b9ff3595" stroke-width="2"/>
