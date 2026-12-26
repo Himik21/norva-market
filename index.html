@@ -622,6 +622,8 @@ function renderShell(){
         <div class="page-head"><h2>Услуги специалистов</h2></div>
         <div class="filter-bar">
           <select id="filterCityServices" onchange="renderFeeds()"></select>
+<input type="text" id="searchQueryServices" class="field-input" placeholder="🔍 Поиск по услугам, навыкам или городу..." oninput="pageServices=1;renderFeeds()" style="flex:1;min-width:220px;padding:10px 14px">
+
                   <input type="hidden" id="filterCatServices" value="">
       </div>
       <div class="cat-chips" id="chipsServices" style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:16px">
@@ -644,6 +646,8 @@ function renderShell(){
         <div class="page-head"><h2>Свежие заказы от клиентов</h2></div>
         <div class="filter-bar">
           <select id="filterCityOrders" onchange="renderFeeds()"></select>
+<input type="text" id="searchQueryOrders" class="field-input" placeholder="🔍 Поиск по заказам, задачам или городу..." oninput="pageOrders=1;renderFeeds()" style="flex:1;min-width:220px;padding:10px 14px">
+
                   <input type="hidden" id="filterCatOrders" value="">
       </div>
       <div class="cat-chips" id="chipsOrders" style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:16px">
@@ -1038,7 +1042,9 @@ function renderFeeds(){
   ["services","orders"].forEach(type => {
     const cityVal = document.getElementById(type === "services" ? "filterCityServices" : "filterCityOrders")?.value || "";
     const catVal = document.getElementById(type === "services" ? "filterCatServices" : "filterCatOrders")?.value || "";
-    const list = (appState[type] || []).filter(x => x && !x.hidden && x.moderated !== "pending" && (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal));
+            const qVal = (document.getElementById(type === "services" ? "searchQueryServices" : "searchQueryOrders")?.value || "").trim().toLowerCase();
+        const list = (appState[type] || []).filter(x => x && !x.hidden && x.moderated !== "pending" && (!cityVal || x.city === cityVal) && (!catVal || x.category === catVal) && (!qVal || `${x.title||""} ${x.desc||""} ${x.city||""} ${x.category||""}`.toLowerCase().includes(qVal)));
+
 
     const curPage = type === "services" ? pageServices : pageOrders;
     const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
