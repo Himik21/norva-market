@@ -197,10 +197,10 @@ html,body,.main-area,#norva-clean-view{max-width:100%;overflow-x:hidden}
                 <animateMotion dur="9s" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#orbBack2"/></animateMotion>
                 <path d="M0,-11 L1.8,-1.8 L11,0 L1.8,1.8 L0,11 L-1.8,1.8 L-11,0 L-1.8,-1.8 Z" fill="#ffffff"/>
                 <circle r="3" fill="#ffffff"/>
-              </g>
-            </g>
+              </g>            </g>
           </svg>
-          <div class="sphere" id="nEarth3d" style="overflow:hidden;position:relative;background:radial-gradient(circle at 32% 30%,#1a4a24 0%,#091f10 62%,#020804 100%);box-shadow:inset -28px -22px 54px rgba(0,0,0,.92),0 0 60px rgba(184,255,53,.32)"></div>
+<div class="sphere" id="nEarth3d" style="overflow:hidden;position:relative;background:radial-gradient(circle at 32% 30%,#1a4a24 0%,#091f10 62%,#020804 100%);box-shadow:inset -28px -22px 54px rgba(0,0,0,.92),0 0 60px rgba(184,255,53,.32)"></div>
+     
 <script>
 (function(){
   const box = document.getElementById("nEarth3d");
@@ -211,21 +211,92 @@ html,body,.main-area,#norva-clean-view{max-width:100%;overflow-x:hidden}
   s.onload = function(){
     const w = box.clientWidth || 220, h = box.clientHeight || 220;
     const scene = new THREE.Scene();
-    const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-    cam.position.z = 2.8;
+    const cam = new THREE.PerspectiveCamera(30, w / h, 0.1, 100);
+    cam.position.z = 3.85;
     const ren = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     ren.setSize(w, h);
     box.appendChild(ren.domElement);
 
     const imgBase = [cdn, "three-globe", "example", "img"].join("/");
-    const ld = new THREE.TextureLoader();
-    ld.setCrossOrigin("anonymous");
-    const mapT = ld.load(imgBase + "/earth-blue-marble.jpg");
-    const bmpT = ld.load(imgBase + "/earth-topology.png");
+
+    // Загружаем реальные фото Земли и аккуратно ужимаем пустой Тихий океан по краям карты
+            function loadCompactTex(url, isColor){
+      const can = document.createElement("canvas");
+      can.width = 1024; can.height = 512;
+      const ctx = can.getContext("2d");
+      const tex = new THREE.CanvasTexture(can);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function(){
+        const iw = img.width, ih = img.height;
+        const cropX = Math.floor(iw * 0.08);
+        const cropW = iw - cropX * 2;
+        ctx.drawImage(img, cropX, 0, cropW, ih, 0, 0, 1024, 512);
+
+        const blendW = 45;
+        const strip = document.createElement("canvas");
+        strip.width = blendW * 2; strip.height = 512;
+        const sctx = strip.getContext("2d");
+        sctx.drawImage(can, 1024 - blendW, 0, blendW, 512, 0, 0, blendW, 512);
+        sctx.drawImage(can, 0, 0, blendW, 512, blendW, 0, blendW, 512);
+        sctx.filter = "blur(18px)";
+        sctx.drawImage(strip, 0, 0);
+        sctx.filter = "none";
+
+        const mask = document.createElement("canvas");
+        mask.width = blendW * 2; mask.height = 512;
+        const mctx = mask.getContext("2d");
+        mctx.drawImage(strip, 0, 0);
+        mctx.globalCompositeOperation = "destination-in";
+        const g = mctx.createLinearGradient(0, 0, blendW * 2, 0);
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(0.5, "rgba(0,0,0,1)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        mctx.fillStyle = g;
+        mctx.fillRect(0, 0, blendW * 2, 512);
+
+        ctx.drawImage(mask, 0, 0, blendW, 512, 1024 - blendW, 0, blendW, 512);
+        ctx.drawImage(mask, blendW, 0, blendW, 512, 0, 0, blendW, 512);
+        if(isColor){
+          const ice = ctx.createLinearGradient(0, 0, 0, 68);
+          ice.addColorStop(0, "rgba(235, 252, 255, 0.88)");
+          ice.addColorStop(0.55, "rgba(210, 245, 255, 0.35)");
+          ice.addColorStop(1, "rgba(210, 245, 255, 0)");
+          ctx.fillStyle = ice;
+          ctx.fillRect(0, 0, 1024, 68);
+        }
+        tex.needsUpdate = true;
+
+              };
+      img.src = url;
+      return tex;
+    }
+
+
+
+    const mapT = loadCompactTex(imgBase + "/earth-blue-marble.jpg", true);
+    const bmpT = loadCompactTex(imgBase + "/earth-topology.png", false);
+
+    // Тонкие реалистичные облака
+    const cCan = document.createElement("canvas");
+    cCan.width = 512; cCan.height = 256;
+    const cx = cCan.getContext("2d");
+    for(let i = 0; i < 160; i++){
+      const x = Math.random() * 512, y = 25 + Math.random() * 206;
+      const rx = 14 + Math.random() * 42, ry = 3 + Math.random() * 8;
+      const g = cx.createRadialGradient(x, y, 0, x, y, rx);
+      g.addColorStop(0, "rgba(225, 255, 195, 0.18)");
+      g.addColorStop(1, "rgba(225, 255, 195, 0)");
+      cx.save(); cx.translate(x, y); cx.rotate((Math.random() - 0.5) * 0.35); cx.scale(1, ry / rx);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, rx, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+    }
+    const cloudT = new THREE.CanvasTexture(cCan);
 
     const grp = new THREE.Group();
-    grp.rotation.z = 0.35;
+    grp.rotation.z = 0.23;
+    grp.rotation.x = 0.22;
     scene.add(grp);
 
     const mesh = new THREE.Mesh(
@@ -233,29 +304,37 @@ html,body,.main-area,#norva-clean-view{max-width:100%;overflow-x:hidden}
       new THREE.MeshPhongMaterial({
         map: mapT,
         bumpMap: bmpT,
-        bumpScale: 0.045,
+        bumpScale: 0.048,
         color: new THREE.Color(0xb8ff66),
-        emissive: new THREE.Color(0x071a09),
-        shininess: 16
+        emissive: new THREE.Color(0x09210c),
+        shininess: 14
       })
     );
-    mesh.rotation.y = 4.1;
+    mesh.rotation.y = 3.15;
     grp.add(mesh);
 
-    const sun = new THREE.DirectionalLight(0xffffff, 1.55);
+    const clouds = new THREE.Mesh(
+      new THREE.SphereGeometry(1.016, 48, 48),
+      new THREE.MeshLambertMaterial({ map: cloudT, transparent: true, depthWrite: false })
+    );
+    grp.add(clouds);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 1.5);
     sun.position.set(4, 2.2, 3.5);
     scene.add(sun);
-    scene.add(new THREE.AmbientLight(0x1f3d24, 0.75));
+    scene.add(new THREE.AmbientLight(0x234729, 0.9));
 
     (function loop(){
       requestAnimationFrame(loop);
       mesh.rotation.y += 0.0032;
+      clouds.rotation.y += 0.0039;
       ren.render(scene, cam);
     })();
   };
   document.head.appendChild(s);
 })();
 </script>
+
 
           <svg viewBox="0 0 460 360" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none">
             <g transform="translate(230,180) rotate(-30)">
